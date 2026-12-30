@@ -1,0 +1,4 @@
+numpy==2.5.5
+onnxruntime==1.32.0
+piper-tts==1.9.2
+msvc_runtime==14.51.36231
