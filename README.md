@@ -38,18 +38,63 @@ Porque dejas de ver texto y empiezas a platicar con alguien. Lleva la Piedra del
 
 ## Qué necesitas
 
-- Windows 10 u 11 y una tarjeta de video dedicada (probado con una NVIDIA Quadro P5200: usa cerca del 60 %).
+- Windows 10 u 11 y de preferencia una tarjeta de video dedicada (probado solo con una NVIDIA Quadro P5200). Con gráficos integrados, empieza en calidad baja: ver [Ajústalo a tu computadora](#ajústalo-a-tu-computadora-hazlo-primero).
 - [Claude Code](https://claude.com/claude-code) instalado y con sesión iniciada.
 - Microsoft Edge o Google Chrome para YouTube y widgets.
 - Cámara web (opcional) e internet para instalar (cerca de 600 MB).
 
 ## Instalar
 
+¿Prefieres que lo haga tu asistente? Abre Claude Code en esta carpeta y dile: `instálalo y ajústalo a mi computadora`.
+
 1. Baja esta carpeta y ponla donde quieras.
 2. Doble clic en `INSTALAR.bat`. Si se corta, córrelo de nuevo: sigue donde se quedó.
 3. Abre **Jadetron** desde el escritorio.
 
 Si no hay ninguna terminal abierta, abre una con Claude.
+
+## Ajústalo a tu computadora (hazlo primero)
+
+**Cada computadora es distinta.** Jadetron se hizo y se probó en una sola, con una tarjeta de video potente. En la tuya puede ir lento, calentarse o sonar diferente. No lo abandones por eso: pídele a tu asistente que lo adapte.
+
+**Lo rápido:** presiona **F4** y elige **Baja** o **Mínima**. Si no usas la cámara, apágala con **F2**.
+
+**Lo mejor:** abre Claude Code en la carpeta de Jadetron. Ahí viene [CLAUDE.md](CLAUDE.md), una guía que él lee solo para saber cómo funciona, instalarlo y ajustarlo a tu equipo. Pega esto:
+
+```text
+Instala este Jadetron si falta y adáptalo a mi computadora. Primero revisa mi hardware: procesador,
+memoria, tarjeta de video y su memoria, pantalla, cámara, salida de audio y si es
+laptop. Mide cuántos cuadros por segundo da y cuánto usa la tarjeta de video.
+Dime qué conviene cambiar y espera mi visto bueno. Guarda una copia antes de
+tocar nada, haz los cambios de uno en uno y vuelve a medir después de cada uno.
+Quiero que vaya fluido, sin calentarse, aunque se vea un poco más sencillo.
+```
+
+Lo que puede ajustar:
+
+| Parte | Qué se puede cambiar |
+|---|---|
+| Imagen | Calidad, resolución interna, sombras, reflejos, brillo, desenfoque y piel |
+| Fluidez | Límite de cuadros por segundo: 30 en equipos sencillos, 60 en potentes |
+| Tarjeta de video | En laptops con dos tarjetas, que use la dedicada |
+| Voz | Una voz más ligera si el procesador es lento, o una más natural si le sobra |
+| Audio | Salida, volumen y la sincronía de la boca, sobre todo con audífonos Bluetooth |
+| Cámara | Cuál usar, su resolución y cuántas veces por segundo busca tu cara, o apagarla |
+| Pantalla | Tamaño de la ventana y de las letras en monitores chicos, 4K o ultraanchos |
+| Hologramas | Cada cuánto se actualizan la terminal, los videos y el monitor |
+| Laptop | Un modo ligero para cuando uses la batería |
+
+Por dónde empezar en **F4**:
+
+| Tu equipo | Calidad |
+|---|---|
+| Compu vieja o muy lenta | Mínima |
+| Gráficos integrados | Baja |
+| Tarjeta de video sencilla | Media |
+| Tarjeta de video buena | Alta |
+| Tarjeta de video potente | Ultra |
+
+Usa **Ultra** solo si te sobra tarjeta: puede ocuparla casi por completo. Si se traba, baja un nivel.
 
 ## Teclas (con la ventana de Jadetron al frente)
 
