@@ -113,6 +113,6 @@ La gema usa su propio navegador, separado del tuyo. Abre `CONFIGURAR YOUTUBE.bat
 
 ## Créditos
 
-Hecho con [Godot](https://godotengine.org) (MIT), la cabeza neutra GNM de Google (Apache 2.0), [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL 3.0) con la voz davefx (CC0), YuNet de OpenCV Zoo (MIT), OpenCV, ONNX Runtime y pycaw (MIT). El instalador baja las voces, los modelos y Godot de sus sitios oficiales.
+La cabeza 3D parte de **GNM Head, de Google**. Las voces, el motor 3D y el detector de caras también son de otras personas: Godot, Kokoro, Piper, YuNet, OpenCV y más. **Autores y licencias en [CREDITOS.md](CREDITOS.md).**
 
 Proyecto independiente, sin relación con Anthropic, Google ni YouTube. El personaje está inspirado en Tonatiuh y en la Piedra del Sol; los dibujos se generan con código y la cara no es de ninguna persona.
