@@ -116,3 +116,7 @@ La gema usa su propio navegador, separado del tuyo. Abre `CONFIGURAR YOUTUBE.bat
 La cabeza 3D parte de **GNM Head, de Google**. Las voces, el motor 3D y el detector de caras también son de otras personas: Godot, Kokoro, Piper, YuNet, OpenCV y más. **Autores y licencias en [CREDITOS.md](CREDITOS.md).**
 
 Proyecto independiente, sin relación con Anthropic, Google ni YouTube. El personaje está inspirado en Tonatiuh y en la Piedra del Sol; los dibujos se generan con código y la cara no es de ninguna persona.
+
+## Licencia
+
+Lo propio de este proyecto se comparte con licencia [MIT](LICENSE), de Rpower: puedes usarlo, cambiarlo y compartirlo conservando el aviso de autoría. La cabeza 3D deriva de GNM Head, de Google, y sigue con licencia Apache 2.0. Las piezas de otras personas conservan su propia licencia: ver [CREDITOS.md](CREDITOS.md).
