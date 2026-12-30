@@ -105,6 +105,17 @@ def boca(a, sr, fps=60):      # del sonido a la boca: volumen = cuanto abre; el 
         if s[i] == s[i - 6:i + 7].max() and s[i] > ref * .72 and (not go or i / fps - go[-1] > .5): go.append(round(i / fps, 3))
     return q, go
 
+def avisos(voz, k):      # frases cortas ya listas para sonar al instante (una vez por cada voz)
+    D = A / 'avisos'; D.mkdir(exist_ok=True)
+    for n, f in (('si', 'Modo holograma activado.'), ('no', 'Modo holograma desactivado.')):
+        b = D / ('%s_%d' % (n, k))
+        if (D / (b.name + '.json')).exists(): continue
+        try:
+            a, sr = voz(f); a = a / max(np.abs(a).max(), .05) * .85; q, go = boca_letras(a, sr, voz.letras, voz.dura) if hasattr(voz, 'letras') else boca(a, sr); a = cabina(a, sr)
+            with wave.open(str(b) + '.wav', 'wb') as w: w.setparams((1, 2, sr, 0, 'NONE', '')); w.writeframes((a * 32767).astype('<i2').tobytes())
+            (D / (b.name + '.json')).write_text(json.dumps(dict(boca=[round(float(x), 3) for x in q.ravel()], golpes=go, texto=f, alegre=False, pregunta=False, fin=False)), encoding='utf-8')
+        except Exception: traceback.print_exc()
+
 num = 0
 def di(voz, texto, sigue):      # genera frase por frase; si escriben algo nuevo, se detiene
     global num; fr = frases(limpia(texto))
@@ -227,9 +238,9 @@ class Charla:      # sigue la conversacion donde se escribio lo ultimo
         return s.nuevo or elegida() != quien
 
 if __name__ == '__main__':
-    tec = Teclado(); quien = elegida(); v = carga(quien); oido(quien); ch = Charla(); di(v, '¡Hola, qué gusto verte! Aquí estoy contigo. ¡Te voy leyendo todo lo que te conteste!', ch.corta)
+    tec = Teclado(); quien = elegida(); v = carga(quien); oido(quien); avisos(v, quien); ch = Charla(); di(v, '¡Hola, qué gusto verte! Aquí estoy contigo. ¡Te voy leyendo todo lo que te conteste!', ch.corta)
     while abierta():
-        if elegida() != quien: quien = elegida(); v = carga(quien); oido(quien); di(v, '¡Hola! Ahora sueno así: esta es la voz %s. ¿Te gusta?' % VOCES[quien][3], ch.corta)
+        if elegida() != quien: quien = elegida(); v = carga(quien); oido(quien); avisos(v, quien); di(v, '¡Hola! Ahora sueno así: esta es la voz %s. ¿Te gusta?' % VOCES[quien][3], ch.corta)
         ch.nuevo = False; ch.lee(); tec.revisa()
         if tec.sale: ch.nuevo = False; di(v, tec.sale.pop(0), ch.corta)
         elif ch.pend: ch.nuevo = False; di(v, ch.pend.pop(0), ch.corta)

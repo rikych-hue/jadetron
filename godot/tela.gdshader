@@ -37,7 +37,7 @@ void fragment() {
 		if (mud.x > 0.5) { ALBEDO = vec3(0.76, 0.78, 0.82) * (1.0 - 0.65 * max(l, su)); METALLIC = 1.0; ROUGHNESS = 0.12 + 0.20 * l; RIM = 0.0;
 			float hm = v_ola(loc) * 0.028; vec3 m1 = cross(dy, NORMAL); vec3 m2 = cross(NORMAL, dx); float md = dot(dx, m1); vec3 mg = sign(md) * (dFdx(hm) * m1 + dFdy(hm) * m2); NORMAL = normalize(abs(md) * NORMAL - mg);
 			EMISSION += vec3(1.0, 0.50, 0.06) * v_anillo(loc) * 0.20; }
-		V_ESCAMAS(mud) }
+		EMISSION += v_brasa(loc, normalize(nl)); if (fase > 0.01 && mud.x > 0.5) { float os = v_sombra_n(loc); ALBEDO *= 1.0 - 0.90 * os; ROUGHNESS = mix(ROUGHNESS, 0.55, os); } EMISSION = v_verde(EMISSION, loc); V_ESCAMAS(mud) }
 	if (resorte && vis < 0.5) { ALBEDO *= mix(0.86, 1.0, smoothstep(0.60, 0.80, UV.y)); }      // costura
 	float ab = smoothstep(-2.3, -1.1, loc.y); ALBEDO *= ab; SPECULAR *= ab; RIM *= ab; if (!FRONT_FACING) { ALBEDO *= 0.35; }
 }

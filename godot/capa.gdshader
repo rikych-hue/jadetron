@@ -21,4 +21,4 @@ void fragment() {
 	if (mu.x > 0.5) { ALBEDO = vec3(0.66, 0.68, 0.73) * mix(1.0, mix(0.55, 1.05, ho), ab) * (1.0 - 0.5 * bo); METALLIC = 1.0; ROUGHNESS = 0.16; BACKLIGHT = vec3(0.0); RIM = 0.0;
 		float hm = v_ola(loc) * 0.030; vec3 m1 = cross(dy, NORMAL); vec3 m2 = cross(NORMAL, dx); float md = dot(dx, m1); NORMAL = normalize(abs(md) * NORMAL - sign(md) * (dFdx(hm) * m1 + dFdy(hm) * m2));
 		EMISSION += vec3(1.0, 0.50, 0.06) * v_anillo(loc) * 0.20; }
-	V_ESCAMAS(mu) }
+	EMISSION = v_verde(EMISSION, loc); V_ESCAMAS(mu) }

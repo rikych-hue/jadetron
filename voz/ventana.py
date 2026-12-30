@@ -16,6 +16,12 @@ def abre(prueba):      # al abrir Jadetron: si no hay ninguna terminal, abre una
     if terminal() and not prueba: return
     antes = terminal(); wt = os.path.expandvars(r'%LOCALAPPDATA%\Microsoft\WindowsApps\wt.exe'); cl = shutil.which('claude') or str(pathlib.Path.home() / '.local/bin/claude.exe'); cl = [cl, '--model', 'claude-sonnet-5-6'] if not prueba else ['cmd', '/c', cl + ' --version & ping -n 7 127.0.0.1 >nul']
     dire = str(pathlib.Path.home())
+    try:      # claude.json: carpeta, modelo y permisos con los que se abre
+        import json; j = json.loads(pathlib.Path(__file__).with_name('claude.json').read_text(encoding='utf-8-sig')); d = os.path.expandvars(os.path.expanduser(str(j.get('carpeta') or '')))
+        if os.path.isdir(d): dire = d
+        if not prueba and re.fullmatch(r'[\w.\[\]-]+', str(j.get('modelo') or '')): cl[cl.index('--model') + 1] = j['modelo']
+        if not prueba and j.get('permisos') in ('default', 'acceptEdits', 'plan', 'auto'): cl += ['--permission-mode', j['permisos']]
+    except (OSError, ValueError): pass
     if os.path.exists(wt): subprocess.Popen([wt, '-w', 'new', '-d', dire] + cl)
     else: subprocess.Popen(cl, cwd=dire, creationflags=0x10)
     for _ in range(60):

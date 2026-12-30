@@ -27,6 +27,7 @@ Una cabeza 3D que lee en voz alta lo que responde Claude Code, sigue a la person
 Godot (godot/) ── abre ──> voz/voz.py       lee el registro local de Claude Code y genera voz y boca
       │                    voz/cabeza.py    busca la cara con la cámara y manda su posición
       │                    voz/ventana.py   texto o imagen de la terminal, para el holograma
+      │                    voz/oido.py      pasa la barra, lo escrito y el Enter al Claude Code abierto
       │                    voz/monitor.py   procesador, memoria, disco y tarjeta de video
       │                    voz/youtube.py   YouTube, widgets y explicaciones dibujadas
       │                    voz/mejora.py    "modifícate": edita una copia, revisa y reinicia
@@ -43,6 +44,8 @@ Godot (godot/) ── abre ──> voz/voz.py       lee el registro local de Cla
 | `godot/calidad.gd` | Niveles de calidad (tabla `NIV`) y el menú F4 |
 | `godot/cara.gd` | Personaje, movimiento, cámara 3D, teclas |
 | `godot/holograma.gd` | Gemas y ventana holográfica |
+| `godot/oido.gd` | Los dos modos: voz sin terminal, teclado con terminal. F9 asigna botones |
+| `godot/descanso.gd` | Se va cuando la cámara no ve a nadie (`ESPERA`) y vuelve armándose (`ARMA`), en segundos |
 | `voz/voz.py` | Voces (`VOCES`), hilos del procesador (`intra_op_num_threads`) |
 | `voz/cabeza.py` | Cámara: resolución, cuadros, tamaño de imagen para buscar la cara (`ANCHO_IA`) |
 | `voz/estado.txt` | Se escribe solo: estado de la cámara y **cuadros por segundo** |
@@ -125,11 +128,13 @@ Se elige con F4. También puedes escribir la palabra en `voz\calidad.txt` y el n
 | Pasa esto | Prueba en este orden |
 |---|---|
 | Va a tirones | Baja un nivel en F4. Cierra otros programas que usen la tarjeta. Revisa que use la dedicada. Al final, crea un nivel propio |
-| La laptop usa la tarjeta integrada | Pídele que ponga Godot en "Alto rendimiento" en Configuración > Sistema > Pantalla > Gráficos |
+| La laptop usa la tarjeta equivocada | Agrega `--gpu-index N` antes de `--path` en el acceso directo, en `ABRIR JADETRON.bat` y en `abre()` de `voz/mejora.py`. El número sale abriendo Godot con `--verbose`. O pídele que ponga Godot en "Alto rendimiento" en Configuración > Sistema > Pantalla > Gráficos |
 | Se calienta o hace mucho ruido | Baja un nivel. Limita a 30 cuadros (última columna de `NIV`). Revisa que tenga ventilación |
 | Tarda mucho en empezar a hablar | Voz `2`. Si usa Kokoro, ajusta `intra_op_num_threads` cerca del número de núcleos físicos, sin pasarte |
 | La boca va adelantada o atrasada | Casi siempre es Bluetooth o un programa de efectos de audio. Prueba con cable o sin efectos. Si queda un retraso fijo, ajusta el `+ 0.035` (segundos) de la línea que usa `get_playback_position()` en `cara.gd` |
 | No se oye | Revisa la salida predeterminada y el volumen de Godot en el mezclador de Windows. Comprueba que `voz.py` esté corriendo |
+| No escucha con la barra | En Claude Code debe estar activo `/voice hold` y haber una sesión abierta, sin menús ni preguntas pendientes. `voz/oido_tarda.txt` dice qué pasó y a qué hora, nunca lo que se dijo |
+| Se desaparece con la persona enfrente | La cámara no la ve: revisa luz y ángulo, sube `ESPERA` en `descanso.gd` o apaga la cámara con F2 |
 | No encuentra la cámara | Privacidad de Windows, que otra aplicación no la use, y `venv\Scripts\python.exe voz\cabeza.py --prueba` |
 | Eligió otra cámara | `abrir_camara()` en `cabeza.py` toma la primera a color; cambia el orden |
 | La cámara gasta mucho procesador | Baja `CAP_PROP_FPS` o `ANCHO_IA` en `cabeza.py`, o apágala con F2 |
@@ -152,7 +157,7 @@ Lo que más alivia, en general: la escala del render, el tamaño y número de so
 
 ## Paso 5. Entregar
 
-Dile en pocas líneas: qué equipo tiene, cómo iba antes y cómo va ahora (con números), qué cambiaste, dónde está la copia y cómo regresar. Enséñale solo lo básico: **Control + Espacio** abre su terminal, **F4** cambia la calidad, **F8** el traje y **Esc** cierra.
+Dile en pocas líneas: qué equipo tiene, cómo iba antes y cómo va ahora (con números), qué cambiaste, dónde está la copia y cómo regresar. Enséñale solo lo básico: **mantener la barra** para hablarle, **clic en la gema** para abrir su terminal, **F4** cambia la calidad, **F8** el traje y **Esc** cierra.
 
 ## Datos útiles
 

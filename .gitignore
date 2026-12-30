@@ -21,4 +21,7 @@ __pycache__/
 *.parte
 voz/skin*.txt
 voz/di_*.txt
-
+voz/oido_tarda.txt
+voz/control.txt
+voz/claude.json
+respaldos/

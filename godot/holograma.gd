@@ -1,27 +1,30 @@
 extends Node3D
 # terminal holografica que sale de la gema de Jadetron: lo que Claude hace, lo que dice y lo que la persona escribe. Lee voz/cola/pantalla.log (todo local)
-const GEMA := Vector3(-0.014, 2.79, 0.72); const PIV := Vector3(-0.011, 1.38, -0.32); const TAM := Vector2(2.36, 1.70)
-var c; var sv := SubViewport.new(); var txt := RichTextLabel.new(); var pie := Label.new(); var capas := []; var haz := MeshInstance3D.new(); var im := ImmediateMesh.new(); var panel := Node3D.new(); var lineas := []; var pos := 0; var t_lee := 0.0; var van := 0.0; var total := 0; var antes := 0; var abre := 0.0; var visto := 99.0; var vel := 45.0; var ruta := ""; var t := 0.0; var prendido := true; var haciendo := "En espera"
-var vivo := false; var datos := {}; var suave := {}; var hist := []; var tabla := Control.new(); var letra: Font; var hay := false; var esc := 1.0; var modo := "terminal"; var srv := TCPServer.new(); var con: StreamPeerTCP; var pid := -1; var tex := ImageTexture.new(); var titulo: Label; var raya: ColorRect; var escribe := false; var campo := LineEdit.new(); var hablo := false; var jarra := PackedByteArray(); var cuadros := 0; var al_frente := false; var lista := 0; var nivel := 0.0; var golpes := 0; var lento := 0.0; var tope := 0.2; var ritmo := 0.0; var t_golpe := 9.0
+const GEMA := Vector3(-0.014, 2.79, 0.72); const PIV := Vector3(-0.011, 1.38, -0.32); const TAM := Vector2(3.026, 1.70); const LEJOS := 4.6; const FR := 25.0
+var c; var sv := SubViewport.new(); var txt := RichTextLabel.new(); var pie := Label.new(); var capas := []; var haz := MeshInstance3D.new(); var im := ImmediateMesh.new(); var panel := Node3D.new(); var lineas := []; var pos := 0; var t_lee := 0.0; var van := 0.0; var total := 0; var antes := 0; var abre := 0.0; var paso := 0.0; var cierra := false; var luz_l := OmniLight3D.new(); var visto := 99.0; var vel := 45.0; var ruta := ""; var t := 0.0; var prendido := true; var haciendo := "En espera"
+var vivo := false; var datos := {}; var suave := {}; var hist := []; var tabla := Control.new(); var letra: Font; var hay := false; var esc := 1.0; var modo := "terminal"; var srv := TCPServer.new(); var con: StreamPeerTCP; var pid := -1; var tex := ImageTexture.new(); var titulo: Label; var raya: ColorRect; var escribe := false; var campo := LineEdit.new(); var hablo := false; var jarra := PackedByteArray(); var cuadros := 0; var al_frente := false; var lista := 0; var nivel := 0.0; var golpes := 0; var lento := 0.0; var tope := 0.2; var ritmo := 0.0; var t_golpe := 9.0; var oir := ""; var t_pres := 9.0; var tin := AudioStreamPlayer.new(); var dicta := Label.new()      # oir: renglon de abajo mientras escucha; dicta: lo que va entendiendo
 
 func armar(cara) -> void:
 	c = cara; ruta = c.cola.path_join("pantalla.log"); if FileAccess.file_exists(ruta): DirAccess.remove_absolute(ruta)
-	sv.size = Vector2i(1112, 800); sv.transparent_bg = true; sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(sv)
+	sv.size = Vector2i(1424, 800); sv.transparent_bg = true; sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(sv)
 	var fu := SystemFont.new(); fu.font_names = PackedStringArray(["Cascadia Mono", "Consolas", "Courier New"]); fu.generate_mipmaps = true
-	var ca := Label.new(); ca.text = "CLAUDE  //  TERMINAL"; ca.position = Vector2(56, 40); ca.add_theme_font_override("font", fu); ca.add_theme_font_size_override("font_size", 34); ca.add_theme_color_override("font_color", Color(1.0, 0.72, 0.28)); sv.add_child(ca); titulo = ca; letra = fu; tabla.size = Vector2(1112, 800); tabla.visible = false; tabla.draw.connect(_dibuja); sv.add_child(tabla); ca.size = Vector2(1000, 46); ca.clip_text = true
-	var ra := ColorRect.new(); ra.color = Color(1.0, 0.62, 0.2, 0.7); ra.position = Vector2(56, 96); ra.size = Vector2(1000, 3); sv.add_child(ra); raya = ra
+	var ca := Label.new(); ca.text = "CLAUDE  //  TERMINAL"; ca.position = Vector2(56, 40); ca.add_theme_font_override("font", fu); ca.add_theme_font_size_override("font_size", 34); ca.add_theme_color_override("font_color", Color(1.0, 0.72, 0.28)); sv.add_child(ca); titulo = ca; letra = fu; tabla.size = Vector2(1112, 800); tabla.position.x = 156; tabla.visible = false; tabla.draw.connect(_dibuja); sv.add_child(tabla); ca.size = Vector2(730, 46); ca.clip_text = true
+	var ra := ColorRect.new(); ra.color = Color(1.0, 0.62, 0.2, 0.7); ra.position = Vector2(56, 96); ra.size = Vector2(1312, 3); sv.add_child(ra); raya = ra
 	var cu := CanvasLayer.new(); add_child(cu); campo.position = Vector2(-4000, 0); campo.size = Vector2(900, 40); campo.max_length = 400; campo.editable = false; cu.add_child(campo); campo.text_submitted.connect(_manda)
-	txt.bbcode_enabled = true; txt.scroll_following = true; txt.scroll_active = true; txt.get_v_scroll_bar().modulate.a = 0.0; txt.position = Vector2(56, 116); txt.size = Vector2(1000, 580); txt.add_theme_constant_override("line_separation", 5)
+	txt.bbcode_enabled = true; txt.scroll_following = true; txt.scroll_active = true; txt.get_v_scroll_bar().modulate.a = 0.0; txt.position = Vector2(56, 116); txt.size = Vector2(1312, 580); txt.add_theme_constant_override("line_separation", 5)
 	for n in ["normal_font", "bold_font"]: txt.add_theme_font_override(n, fu)
-	for n in ["normal_font_size", "bold_font_size"]: txt.add_theme_font_size_override(n, 41)
-	sv.add_child(txt); pie.position = Vector2(56, 716); pie.size = Vector2(1000, 44); pie.clip_text = true; pie.add_theme_font_override("font", fu); pie.add_theme_font_size_override("font_size", 30); pie.add_theme_color_override("font_color", Color(0.55, 0.92, 1.0)); sv.add_child(pie)
-	add_child(panel)
+	for n in ["normal_font_size", "bold_font_size"]: txt.add_theme_font_size_override(n, 34)
+	sv.add_child(txt); pie.position = Vector2(56, 716); pie.size = Vector2(1312, 44); pie.clip_text = true; pie.add_theme_font_override("font", fu); pie.add_theme_font_size_override("font_size", 30); pie.add_theme_color_override("font_color", Color(0.55, 0.92, 1.0)); sv.add_child(pie)
+	dicta.position = Vector2(56, 516); dicta.size = Vector2(1312, 190); dicta.clip_text = true; dicta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; dicta.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM; dicta.add_theme_font_override("font", fu); dicta.add_theme_font_size_override("font_size", 41); dicta.add_theme_color_override("font_color", Color("8fe9ff")); dicta.visible = false; sv.add_child(dicta)
+	add_child(panel); add_child(tin); luz_l.light_color = Color(1.0, 0.72, 0.32); luz_l.omni_range = 11.0; luz_l.omni_attenuation = 0.5; luz_l.shadow_enabled = false; luz_l.visible = false; add_child(luz_l); tin.volume_db = -5.0
 	for k in 3:
-		var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = TAM * (1.0 if k < 2 else 1.03); m.mesh = q; var s := ShaderMaterial.new(); s.shader = load("res://holograma.gdshader" if k == 0 else "res://holograma_haz.gdshader"); s.set_shader_parameter("capa", k); s.set_shader_parameter("letras", sv.get_texture()); s.render_priority = k + 1; m.material_override = s; m.position.z = [0.0, 0.07, 0.13][k]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.layers = 1; panel.add_child(m); capas.append(s)
+		var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = TAM * (1.24 if k == 0 else 1.0); q.subdivide_width = 32; q.subdivide_depth = 24; m.mesh = q; var s := ShaderMaterial.new(); s.shader = load("res://holograma.gdshader" if k == 0 else "res://holograma_haz.gdshader"); s.set_shader_parameter("capa", k); s.set_shader_parameter("letras", sv.get_texture()); s.render_priority = k + 1; m.material_override = s; m.position.z = [0.0, 0.03, 0.06][k]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.layers = 1; panel.add_child(m); capas.append(s)
+	var ve := MeshInstance3D.new(); var qv := QuadMesh.new(); qv.size = TAM * 1.24; ve.mesh = qv; var sv_ := ShaderMaterial.new(); sv_.shader = load("res://holograma_velo.gdshader"); sv_.render_priority = 0; ve.material_override = sv_; ve.position.z = -0.03; ve.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; panel.add_child(ve); capas.append(sv_)
 	var h := ShaderMaterial.new(); h.shader = load("res://holograma_haz.gdshader"); h.set_shader_parameter("capa", 3); haz.mesh = im; haz.material_override = h; haz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; haz.extra_cull_margin = 9.0; add_child(haz); capas.append(h)
 	var g := ruta.get_base_dir().path_join("../gema.txt"); prendido = c.falsa and FileAccess.file_exists(g) and FileAccess.get_file_as_string(g).strip_edges() == "terminal"
 	pos = 0; entra("hace", "Sistema en línea")
 	if not c.falsa: var r := ruta.get_base_dir().path_join("../..").simplify_path(); OS.create_process(r.path_join("venv/Scripts/pythonw.exe"), [r.path_join("voz/ventana.py"), "0", "0", "abre"])
+	if not c.falsa: var ge := FileAccess.open(g, FileAccess.WRITE); if ge: ge.store_string("nada")      # siempre arranca sin la terminal
 	if prendido: _lanza("ventana.py", [])
 
 func entra(tipo: String, s: String, dura := 0.0) -> void:
@@ -149,6 +152,12 @@ func _ve_yt() -> void:
 func _input(e: InputEvent) -> void:      # Espacio abre el teclado; Enter manda; Esc lo cierra
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and e.pressed and prendido and c != null:      # clic derecho: cierra la gema abierta
 		get_viewport().set_input_as_handled(); _teclado(false); _cierra_yt(); pon(false); return
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed and c != null and c.pinta == 2 and not e.ctrl_pressed:      # clic en la gema: prende o apaga la tele
+		var gp: Vector2 = c.cam.unproject_position(PIV + c._cabeza() * (GEMA - PIV))
+		if gp.distance_to(e.position) < get_viewport().get_visible_rect().size.y * 0.05:
+			get_viewport().set_input_as_handled()
+			if not e.double_click: _teclado(false); _apaga_o_prende()
+			return
 	if not (e is InputEventKey and e.pressed) or c == null: return
 	if e.ctrl_pressed and e.keycode in [KEY_ENTER, KEY_KP_ENTER]:      # Control + Enter: solo Jadetron, sin gemas
 		get_viewport().set_input_as_handled(); if not e.echo: _teclado(false); _cierra_yt(); pon(false)
@@ -170,6 +179,35 @@ func _input(e: InputEvent) -> void:      # Espacio abre el teclado; Enter manda;
 			_teclado(false); if modo == "youtube" or (modo in ["widget", "ilustra"] and con == null): pon(false)
 			get_viewport().set_input_as_handled()
 	elif e.keycode == KEY_SPACE and not e.echo and not e.ctrl_pressed and prendido and modo in ["terminal", "widget", "ilustra"] and c.pinta == 2: _teclado(true); get_viewport().set_input_as_handled()
+
+func _toca(s: float) -> Vector3:      # en que lugar de la pantalla esta el laser
+	var fr := clampf(floorf(s), 0.0, 21.0); var y := clampf(s - fr, 0.0, 1.0); if int(fr) % 2 == 1: y = 1.0 - y
+	return panel.transform * Vector3(((fr + 0.5) / 22.0 - 0.5) * TAM.x * 1.24, (0.5 - y) * TAM.y * 1.24, 0.03)
+
+func _brillo(p: Vector3, r: float, f: float, ex: Vector3, ey: Vector3) -> void:
+	for q in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]: im.surface_set_color(Color(f, f, f)); im.surface_set_uv(Vector2(q.x, 20.0 + q.y)); im.surface_add_vertex(p + ex * (q.x * 2.0 - 1.0) * r + ey * (q.y * 2.0 - 1.0) * r)
+
+func _laser(g: Vector3) -> void:      # rayo con estela, punto de contacto, chispas que caen y la luz que le pega en la cara
+	var ca: Camera3D = c.cam; var ex := ca.global_basis.x; var ey := ca.global_basis.y
+	for i in 12:
+		var s := paso - i * 0.10; if s < 0.0 or s > 22.0: continue
+		var p := _toca(s); var la := (p - g).cross(ca.global_position - g).normalized(); var br := exp(-i * 0.42) * (1.0 if i == 0 else 0.55)
+		for v in [[g - la * 0.014, 0.0, 10.0], [g + la * 0.014, 0.0, 11.0], [p + la * 0.017, 1.0, 11.0], [g - la * 0.014, 0.0, 10.0], [p + la * 0.017, 1.0, 11.0], [p - la * 0.017, 1.0, 10.0]]: im.surface_set_color(Color(br, br, br)); im.surface_set_uv(Vector2(v[1], v[2])); im.surface_add_vertex(v[0])
+	for i in 70:      # cada chispa nace donde estuvo el laser; siempre la misma cuenta, sin guardar nada
+		var n := floorf(paso * 6.0) - i; var s := n / 6.0; if s < 0.0 or s > 22.0: continue
+		var ed := (paso - s) / (FR * 0.55); var a := fposmod(sin(n * 12.9898) * 43758.5453, 1.0); var b := fposmod(sin(n * 78.233) * 24634.6345, 1.0); var vi := 1.0 - ed / (0.35 + 0.6 * b); if vi <= 0.0: continue
+		_brillo(_toca(s) + (ex * cos(a * TAU) + ey * (sin(a * TAU) + 0.5)) * ed * (0.35 + 0.7 * b) - ey * ed * ed * 1.1, 0.010 + 0.012 * b, vi * 1.3, ex, ey)
+	if paso <= 22.0: var p0 := _toca(paso); _brillo(p0, 0.13, 1.0, ex, ey); luz_l.position = p0 - ca.global_basis.z * 1.2; luz_l.light_energy = 3.6 * (0.8 + 0.2 * sin(t * 60.0))
+	else: luz_l.light_energy = 0.0
+	_brillo(g + (ca.global_position - g).normalized() * 0.08, 0.20, 0.9 + 0.2 * sin(t * 47.0), ex, ey)      # la gema encendida
+
+func _apaga_o_prende() -> void:
+	t_pres = 0.0; tin.stream = AudioStreamWAV.load_from_buffer(FileAccess.get_file_as_bytes(ruta.get_base_dir().path_join("../avisos/gema_%s.wav" % ("no" if prendido else "si")).simplify_path())); tin.play(); c.golpe = 0.5; c.t_parp = minf(c.t_parp, 0.03)      # la gema se hunde, suena y el parpadea
+	if prendido: _cierra_yt(); pon(false)
+	else: orden("si terminal ")
+	var de: String = c.cola.path_join("../avisos").simplify_path(); var rv: String = c.cola.path_join("../voz.txt"); var b := ("si_" if prendido else "no_") + str(int(FileAccess.get_file_as_string(rv)) % 3 if FileAccess.file_exists(rv) else 0)
+	for f in DirAccess.get_files_at(c.cola): if f.begins_with("000000_"): DirAccess.remove_absolute(c.cola.path_join(f))      # si cambias rapido solo dice lo ultimo
+	for x in [".wav", ".json"]: if FileAccess.file_exists(de.path_join(b + x)): DirAccess.copy_absolute(de.path_join(b + x), c.cola.path_join("000000_" + b + x)); c.t_sig = maxf(c.t_sig, 0.55)      # se dice enseguida
 
 func _oye(n: float) -> void:      # el sonido del video: "ritmo" sigue el volumen y cada golpe lanza una onda desde la gema
 	nivel = n; tope = maxf(tope * 0.997, maxf(n, 0.03)); var r := n / tope      # se acomoda solo a videos bajitos o fuertes
@@ -224,36 +262,39 @@ func _lee() -> void:
 		if not j is Dictionary: continue
 		if j.tipo == "orden": orden(str(j.texto)); continue
 		entra(j.tipo, j.texto)
-		if j.tipo == "hace" and prendido: c.mira_holo()
 
 func _process(d: float) -> void:
 	if c == null: return
 	t += d; t_lee -= d; visto += d; t_golpe += d
 	if t_lee <= 0.0: t_lee = 0.15; _lee()
 	_ve_yt()
-	var si: bool = prendido and c.pinta == 2; abre = move_toward(abre, 1.0 if si and t > 1.2 else 0.0, d * 1.6); visible = abre > 0.001; sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS if visible else SubViewport.UPDATE_DISABLED; c.lado_h = lerpf(c.lado_h, lerpf(1.02, 1.42, (esc - 1.0) / 0.45) if si else 0.0, 1.0 - exp(-d * 2.5)); if not visible: return
+	var si: bool = prendido and c.pinta == 2; abre = move_toward(abre, 1.0 if si and t > 1.2 else 0.0, minf(d, 0.05) * (0.50 if si else 0.62)); cierra = (cierra or abre < 1.0 and not si and paso >= FR) and abre > 0.0 and not (si and abre >= 1.0); paso = (1.0 - abre) * FR if cierra else (abre * FR if abre < 1.0 else minf(maxf(paso, FR) + d * 14.0, 60.0)); luz_l.visible = abre > 0.0 and abre < 1.0; visible = abre > 0.001; sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS if visible and (si or not cierra) else SubViewport.UPDATE_DISABLED; c.lado_h = 0.0; c.atras = lerpf(c.atras, 2.6 if si or abre > 0.10 else 0.0, 1.0 - exp(-d * 2.5)); if not visible: return
 	if escribe: visto = 0.0
 	van = minf(van + vel * d, total); txt.visible_characters = -1 if vivo else int(van); pie.text = ("HABLANDO" if c.suena else haciendo.to_upper()) + ("_" if fmod(t, 1.0) < 0.5 else " ")
-	if escribe: pie.text = ({"youtube": "VIDEO > ", "widget": "PIDE > ", "ilustra": "EXPLICA > "}.get(modo, "ESCRIBE > ")) + campo.text.right(44) + ("_" if fmod(t, 0.8) < 0.4 else " ")
+	if escribe: pie.text = ({"youtube": "VIDEO > ", "widget": "PIDE > ", "ilustra": "EXPLICA > "}.get(modo, "ESCRIBE > ")) + campo.text.right(62) + ("_" if fmod(t, 0.8) < 0.4 else " ")
 	elif lista > 0: pie.text = "ELIGE CON EL NÚMERO: 1 A %d" % lista
 	elif modo == "ilustra" and not hay: pie.text = "DIBUJANDO..."
-	elif c.suena and (hay or vivo) and lineas.size() > 0: var fr: String = lineas[-1][1]; pie.text = ">> " + fr.left(int(maxf(van - antes - 3.0, 0.0))).right(52)      # subtitulo
-	elif modo == "terminal" and not c.suena and visto > 4.0: pie.text = "ESPACIO PARA ESCRIBIR" + ("_" if fmod(t, 1.0) < 0.5 else " ")
+	elif c.suena and (hay or vivo) and lineas.size() > 0: var fr: String = lineas[-1][1]; pie.text = ">> " + fr.left(int(maxf(van - antes - 3.0, 0.0))).right(68)      # subtitulo
+	elif modo == "terminal" and not c.suena and visto > 4.0: pie.text = "ESCRIBE Y DALE ENTER" + ("_" if fmod(t, 1.0) < 0.5 else " ")
 	elif modo == "ilustra": pie.text = "ESPACIO PARA PREGUNTAR MÁS"
 	elif modo == "widget": pie.text = "ESPACIO PARA PEDIR O CAMBIAR" if hay else "CONSTRUYENDO..."
 	elif modo == "monitor": pie.text = "EN VIVO" + ("_" if fmod(t, 1.0) < 0.5 else " ")
 	elif modo == "youtube": pie.text = "REPRODUCIENDO" if cuadros > 0 else "CARGANDO..."
+	var oi := oir != ""; dicta.visible = oi; txt.size.y = 385.0 if oi else 580.0; txt.modulate.a = 0.0 if oi and modo != "terminal" else 1.0; tabla.modulate.a = 0.0 if oi else 1.0
+	if oi: pie.text = oir; visto = 0.0
 	if modo == "monitor":
 		for q in ["cpu", "ram", "disco", "gpu"]: if datos.has(q): suave[q] = lerpf(suave.get(q, 0.0), float(datos[q]), 1.0 - exp(-d * 4.0))
 		tabla.queue_redraw()
-	var k := abre * abre * (3.0 - 2.0 * abre); var fz: float = lerpf(1.0, 0.72, smoothstep(12.0, 25.0, visto)) * (1.0 + 0.10 * c.energia)
-	for s in capas: s.set_shader_parameter("abre", k); s.set_shader_parameter("fuerza", fz); s.set_shader_parameter("video", (1.0 if modo == "youtube" else 2.0) if hay else 0.0)
+	var k := clampf(abre * 4.0, 0.0, 1.0); var fz: float = lerpf(1.0, 0.72, smoothstep(12.0, 25.0, visto)) * (1.0 + 0.10 * c.energia)
+	for s in capas: s.set_shader_parameter("voz", clampf((c.energia - 0.2) / 1.0, 0.0, 1.0)); s.set_shader_parameter("abre", k); s.set_shader_parameter("paso", paso); s.set_shader_parameter("cierra", 1.0 if cierra else 0.0); s.set_shader_parameter("fuerza", fz); s.set_shader_parameter("video", (1.0 if modo == "youtube" else 2.0) if hay and not oi else 0.0)
 	esc = lerpf(esc, 1.45 if ((hay or vivo) and modo in ["terminal", "widget", "ilustra"]) or lista > 0 else 1.0, 1.0 - exp(-d * 3.0)); var ag := (esc - 1.0) / 0.45
-	var y: float = c.gx * lerpf(0.80, 0.92, ag); panel.position = Vector3(0.0, 2.32 + 0.03 * sin(t * 1.1), 0.0) + Basis(Vector3.UP, y) * Vector3(lerpf(2.42, 2.80, ag), 0.0, 1.05); panel.rotation = Vector3(-c.gy * 0.5, y - lerpf(0.30, 0.16, ag), 0.012 * sin(t * 0.7))
-	panel.scale = Vector3.ONE * esc
+	var ca: Camera3D = c.cam; var vp := get_viewport().get_visible_rect().size; var an := minf(vp.x / maxf(vp.y, 1.0) / 1.78, 1.0)      # va pegada a la pantalla, casi completa y plana; el queda atras
+	panel.global_transform = ca.global_transform * Transform3D(Basis.from_euler(Vector3(0.006 * sin(t * 0.9), 0.008 * sin(t * 0.6), 0.0)).scaled(Vector3.ONE * (0.91 * an * 2.0 * LEJOS * tan(deg_to_rad(ca.fov * 0.5)) / TAM.y)), Vector3(ca.h_offset, ca.v_offset, -LEJOS))
 	var g: Vector3 = PIV + c._cabeza() * (GEMA - PIV); var e := []
-	for q in [Vector2(-1, 1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1)]: e.append(panel.transform * Vector3(q.x * TAM.x * 0.5, q.y * TAM.y * 0.5 * k, 0.0))
+	var xa := -1.0 + 2.0 * (1.0 - abre) if cierra else -1.0; var xb := 1.0 if cierra else -1.0 + 2.0 * abre      # los rayos solo tocan lo que ya esta dibujado
+	for q in [Vector2(xa, 1), Vector2(xb, 1), Vector2(xb, -1), Vector2(xa, -1)]: e.append(panel.transform * Vector3(q.x * TAM.x * 0.62, q.y * TAM.y * 0.62, 0.0))
 	im.clear_surfaces(); im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 4:
 		for v in [[g, 0.0, 0.5, 1.6], [e[i], 1.0, 0.0, 0.10], [e[(i + 1) % 4], 1.0, 1.0, 0.10]]: im.surface_set_color(Color(1, 1, 1, v[3] / 1.6)); im.surface_set_uv(Vector2(v[1], v[2] + i)); im.surface_add_vertex(v[0])
+	if abre < 1.0: _laser(g)
 	im.surface_end()

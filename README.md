@@ -15,9 +15,11 @@
 ## ¿Qué hace?
 
 - 🗣️ **Te habla.** Lee las respuestas de Claude Code moviendo la boca, con voz generada en tu computadora.
+- 🎙️ **Te escucha.** Deja apretada la barra, habla, suéltala y pica Enter. Le llega a tu Claude Code abierto y él te contesta en voz alta.
 - 👀 **Te sigue con la mirada** usando una cámara web normal.
 - 💎 **Proyecta hologramas:** tu terminal en grande, videos de YouTube, el estado de tu PC o el widget que le pidas.
 - ✏️ **Te explica dibujando.** Escribe `explícame cómo se forma un eclipse` y lo ilustra mientras habla.
+- 🌙 **Descansa cuando te vas.** Si la cámara deja de verte, se desvanece y tu tarjeta de video se enfría. Al volver, se arma frente a ti.
 - 🔧 **Se modifica solo.** Escríbele `modifícate: haz tu gema más brillante` y cambia su propio programa.
 
 ## ¿Por qué es divertido?
@@ -52,6 +54,19 @@ Porque dejas de ver texto y empiezas a platicar con alguien. Lleva la Piedra del
 3. Abre **Jadetron** desde el escritorio.
 
 Si no hay ninguna terminal abierta, abre una con Claude.
+
+Para hablarle, escribe una vez `/voice hold` en Claude Code: Jadetron usa ese dictado.
+
+## Dos modos
+
+**Pica la gema de su frente** para pasar de uno a otro.
+
+| | Sin terminal | Con la terminal holográfica |
+|---|---|---|
+| Cómo se ve | Él, a pantalla completa | Un láser dibuja tu terminal y él queda atrás, proyectándola |
+| Cómo le hablas | **Con la voz:** deja apretada la barra, habla, suéltala, lee lo que entendió y Enter lo manda | **Con el teclado:** escribe y Enter. Aquí no escucha |
+
+En los dos casos el mensaje va al Claude Code que tengas abierto. Si no hay ninguno, lo que escribas en la terminal lo contesta Jadetron por su cuenta. Antes de mandar lo dictado puedes corregirlo con el teclado, y **Esc** lo borra.
 
 ## Ajústalo a tu computadora (hazlo primero)
 
@@ -105,7 +120,11 @@ Usa **Ultra** solo si te sobra tarjeta: puede ocuparla casi por completo. Si se 
 | Control + M | Gema monitor: procesador, memoria, disco, video y temperaturas |
 | Control + W | Gema widgets: pide un timer, un reloj, lo que quieras, y Claude lo construye |
 | Control + I | Gema ilustrativa: explica un tema con dibujos animados mientras habla |
-| Espacio | Escribir en la gema abierta: platicar, cambiar un widget o preguntar más |
+| Clic en la gema de la frente | Prende o apaga la terminal holográfica |
+| Mantener Espacio | Sin gemas abiertas: te escucha. Suelta y Enter lo manda |
+| Escribir y Enter | Con la gema terminal abierta: le escribes a tu Claude |
+| Toque a Espacio | Con widgets o ilustra abiertos: escribir para cambiarlo o preguntar más |
+| F9 | Usar un botón de tu presentador, ratón o control para escuchar y mandar |
 | Clic derecho, Q o Control + Enter | Cierra la gema abierta |
 | F4 | Calidad de imagen |
 | F8 | Cambiar de skin |
@@ -117,7 +136,7 @@ Con un video puesto, las líneas de energía de Jadetron siguen el sonido: brill
 
 ## Se modifica solo, si se lo pides
 
-Con la gema terminal abierta, Espacio y escribe:
+Con la gema terminal abierta, escribe:
 
 - `modifícate: haz tu gema más brillante`: cambia su propio programa, se cierra y vuelve a abrirse.
 - `deshaz el cambio`: regresa a la versión anterior.
@@ -125,7 +144,11 @@ Con la gema terminal abierta, Espacio y escribe:
 
 Trabaja en una copia y no puede ejecutar comandos mientras edita. Antes de aplicar el cambio revisa que no tenga errores; si al abrir algo falla, regresa solo a la versión anterior. Las versiones quedan en `copias/`. Aun así, es código nuevo que correrá en tu computadora: pide solo cambios que quieras de verdad.
 
-Al abrir, Jadetron aparece sin gemas. Conversa y construye con Claude Sonnet 5.6.
+Al abrir, Jadetron aparece sin gemas. Los widgets y las explicaciones se hacen con Claude Sonnet 5.6.
+
+## Descansa cuando te vas
+
+Si la cámara deja de verte 20 segundos, se desvanece y deja de dibujarse. En la computadora donde se hizo, la tarjeta de video bajó de cerca de 60 % a 2 % de uso. Cuando regresas se arma poco a poco en unos 10 segundos; si tocas una tecla, de inmediato. Mientras tanto sigue hablando si le llega una respuesta. Con la cámara apagada (F2) no se va.
 
 ## Agentes en segundo plano
 
@@ -140,7 +163,9 @@ Hasta tres a la vez. Cada uno guarda su resultado en su carpeta dentro de `traba
 - La cámara solo se usa para saber dónde está tu cara. Las imágenes no se guardan ni salen de la computadora. F2 la apaga.
 - La voz se genera en tu computadora, a partir del registro local de Claude Code (`~/.claude/projects`).
 - La gema terminal muestra lo que haya en tu terminal: tenlo en cuenta si compartes pantalla.
-- Lo que escribes en la terminal de Jadetron y en los widgets va a Claude, **gasta de tu plan** y no tiene acceso a tus archivos. Las búsquedas de video van a YouTube.
+- Lo que dictas o escribes en la terminal de Jadetron entra a **tu Claude Code abierto**, con los permisos que él tenga, y gasta de tu plan.
+- El micrófono solo se abre mientras dejas apretada la barra. Jadetron no graba nada: el dictado es el de Claude Code (`/voice`), que manda el audio a Anthropic para convertirlo en texto.
+- Los widgets y las explicaciones van a Claude, **gastan de tu plan** y no tienen acceso a tus archivos. Las búsquedas de video van a YouTube.
 - Los widgets corren aislados: sin internet y sin acceso a tus archivos.
 
 ## Calidad de imagen (gráficos integrados)
@@ -160,7 +185,7 @@ La gema usa su propio navegador, separado del tuyo. Abre `CONFIGURAR YOUTUBE.bat
 
 La cabeza 3D parte de **GNM Head, de Google**. Las voces, el motor 3D y el detector de caras también son de otras personas: Godot, Kokoro, Piper, YuNet, OpenCV y más. **Autores y licencias en [CREDITOS.md](CREDITOS.md).**
 
-Proyecto independiente, sin relación con Anthropic, Google ni YouTube. El personaje está inspirado en Tonatiuh, el dios mexica del sol, y en la Piedra del Sol; los dibujos se generan con código y la cara no es de ninguna persona.
+Proyecto independiente, sin relación con Anthropic, Google ni YouTube. Claude y su símbolo, que aparece en el pecho del personaje, son de Anthropic. El personaje está inspirado en Tonatiuh, el dios mexica del sol, y en la Piedra del Sol; los dibujos se generan con código y la cara no es de ninguna persona.
 
 ## Licencia
 

@@ -1,6 +1,6 @@
 extends Node3D
 ## Jadetron en tiempo real. Clic y arrastrar gira, rueda acerca
-var q := [true, true, true, true, true, true, true, true, true, true]
+var oreja; var q := [true, true, true, true, true, true, true, true, true, true]
 var cam := Camera3D.new(); var cam2 := Camera3D.new(); var espejo := SubViewport.new(); var amb := Environment.new(); var amb2: Environment
 var luces := []; var ojos := []; var t_parp := 2.0; var parp := 9.0; var mir := Vector2.ZERO; var sac := Vector2.ZERO; var t_sac := 0.0; var eje := Node3D.new(); var piel: ShaderMaterial; var pest: ShaderMaterial; var malla_piel: MeshInstance3D; var sub := 0.0; var piso: ShaderMaterial; var cielo: ShaderMaterial;
 var gx := 0.35; var gy := 0.03; var vx := 0.0; var vy := 0.0; var dist := 9.3; var dmeta := 9.3; var luz := 0.0; var quieto := 99.0; var info: Dictionary; var centro := 1.38
@@ -189,7 +189,7 @@ func _te_sigue(d: float) -> void:
 	if t_cab > 0.14: cab_m = cab_m.lerp(mc, 1.0 - exp(-d * 9.0)); if mc.distance_to(cab_m) < 0.012: t_cab = 0.0      # la cabeza reacciona despues que los ojos
 	largo_m = largo_m.lerp(mc, 1.0 - exp(-d * 0.8)); cab_s = cab_s.lerp(cab_m * Vector2(0.78, 0.66) + largo_m * Vector2(0.34, 0.33) + Vector2(0.0, -0.105), 1.0 - exp(-d * 6.0))
 
-var holo; var lado_h := 0.0; var t_holo := 0.0; var flota := 0.0; var capa: MeshInstance3D; var mallas := {}; var caras := {}; var con_vis := false; var energia := 0.0; var fase := 0.0; var t_fase := 5.0; var onda := 9.0
+var descanso; var holo; var lado_h := 0.0; var atras := 0.0; var t_holo := 0.0; var flota := 0.0; var capa: MeshInstance3D; var mallas := {}; var caras := {}; var con_vis := false; var energia := 0.0; var fase := 0.0; var t_fase := 5.0; var onda := 9.0
 func _cambia_cara(vi: bool) -> void:      # carga la cabeza del personaje
 	if vi == con_vis: return
 	if caras.is_empty():
@@ -215,12 +215,16 @@ func _poder(d: float) -> void:      # la gema late con la voz, la energia sale d
 	t_holo -= d
 	if pinta != 2: return
 	var voz := minf(boca.length() * 1.3, 1.0) if suena else 0.0; var mus: bool = holo and holo.modo == "youtube" and holo.cuadros > 0      # con video, sus poderes siguen el sonido del video
-	var ene := maxf(voz, 0.04 + 1.25 * holo.ritmo * holo.ritmo) if mus else 0.25 + 0.75 * voz; energia = lerpf(energia, ene, 1.0 - exp(-d * (22.0 if mus else 8.0))); onda += d * (2.4 if mus else 1.5); t_fase -= d
+	var ene := maxf(voz, 0.04 + 1.25 * holo.ritmo * holo.ritmo) if mus else 0.25 + 0.75 * voz; var oi: float = oreja.brillo if oreja else 0.0; if oi > 0.01: ene = lerpf(ene, 0.10 + 1.7 * oreja.nivel_s, oi)      # te escucha: su poder sigue tu voz
+	energia = lerpf(energia, ene, 1.0 - exp(-d * (22.0 if mus or oi > 0.5 else 8.0))); onda += d * (2.4 if mus else 1.5); t_fase -= d
 	if not mus and ((golpe > 0.8 and onda > 2.2) or onda > 6.0): onda = 0.0
-	if t_fase < -1.5: t_fase = randf_range(9.0, 16.0)
-	fase = sin(clampf(-t_fase / 1.5, 0.0, 1.0) * PI) if cal == null or cal.nivel > 0 else 0.0; capa.material_override.set_shader_parameter("aire", aire); flota += d; cam.v_offset = 0.055 * sin(flota * 0.9) + 0.018 * sin(flota * 2.1); cam.h_offset = lado_h + 0.022 * sin(flota * 0.53);      # flota apenas
+	if t_fase < -5.0: t_fase = randf_range(9.0, 16.0)
+	fase = smoothstep(0.0, 1.1, -t_fase) * (1.0 - smoothstep(3.9, 5.0, -t_fase)) if cal == null or cal.nivel > 0 else 0.0; capa.material_override.set_shader_parameter("aire", aire); flota += d; cam.v_offset = 0.055 * sin(flota * 0.9) + 0.018 * sin(flota * 2.1); cam.h_offset = lado_h + 0.022 * sin(flota * 0.53);      # flota apenas
 	var ms: Array = [piel, camisa.material_override, capa.material_override] + ojos
-	for m in ms: m.set_shader_parameter("energia", energia); m.set_shader_parameter("onda", onda); m.set_shader_parameter("fase", fase)
+	for m in ms: m.set_shader_parameter("energia", energia); m.set_shader_parameter("onda", onda); m.set_shader_parameter("fase", fase); m.set_shader_parameter("oye", oi)
+	if holo: holo.t_pres += d; var tp_: float = holo.t_pres; piel.set_shader_parameter("presion", smoothstep(0.0, 0.07, tp_) * (1.0 - smoothstep(0.15, 0.26, tp_)) - smoothstep(0.22, 0.30, tp_) * exp(-maxf(tp_ - 0.30, 0.0) * 4.5))      # se hunde, regresa y destella
+	for s in (holo.capas if holo else []): s.set_shader_parameter("oye", oi)
+
 
 var pinta := 0; var mercurio := false; var muda := 1.0
 func _muda(v: float) -> void:      # avance de la ola de escamas; el cielo se queda en mercurio mientras dura para que el metal no se vea negro
@@ -250,7 +254,7 @@ func _skin(m: bool, anima := true) -> void:      # F8 o "skin plateado" / "skin 
 	_muda(0.0 if cambia else 1.0)
 	if cambia: _cascabel()
 	var f := FileAccess.open(cola.path_join("../skin_2.txt"), FileAccess.WRITE); if f: f.store_string("mercurio" if m else "mexico")
-	if platica: dmeta = 8.6 if m else 9.6; meta_sub = 0.42 if m else 0.50      # se aleja un poco para que se vea el calendario del cuerpo
+	if platica: dmeta = 8.0; meta_sub = 0.42 if m else 0.50      # se aleja un poco para que se vea el calendario del cuerpo
 	onda = 0.0; pide_som = true
 
 func _pinta(_k: int) -> void:      # 0 sin pintura, 1 marca roja, 2 Jadetron completo
@@ -277,11 +281,13 @@ var platica := false; var suena := false; var cola := ""; var bocina := AudioStr
 func _platica(a: String) -> void:
 	platica = true; cola = ProjectSettings.globalize_path("res://").path_join("../voz/cola").simplify_path(); add_child(bocina)
 	var w := get_window(); w.title = "Claude"; w.min_size = Vector2i(427, 240); _tamano(not a.ends_with("chica"))
-	gx = 0.0; gy = 0.02; dist = 8.6; dmeta = 8.6; sub = 0.42; meta_sub = 0.42; hablando = true; bocina.pitch_scale = 0.95      # un poco mas grave
+	gx = 0.0; gy = 0.02; dist = 8.0; dmeta = 8.0; sub = 0.42; meta_sub = 0.42; hablando = true; bocina.pitch_scale = 0.95      # un poco mas grave
 	_pinta(2); var sg := FileAccess.get_file_as_string(cola.path_join("../skin_2.txt")).strip_edges(); _skin(sg == "mercurio", false); get_viewport().msaa_3d = Viewport.MSAA_2X; get_viewport().positional_shadow_atlas_size = 4096; amb.ssao_enabled = false; t_somb = 0.066      # para que vaya fluido a 1080
 	var cl := CanvasLayer.new(); add_child(cl); foco = Label.new(); foco.position = Vector2(28, 1020); foco.add_theme_font_size_override("font_size", 28); foco.modulate = Color(1, 1, 1, 0.5); foco.add_theme_color_override("font_color", Color("f2d9a0")); cl.add_child(foco)
 	amb.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL      # el cielo de reflejos por partes: rehacerlo entero en cada cuadro era mas de la mitad del trabajo
 	holo = load("res://holograma.gd").new(); add_child(holo); holo.armar(self)
+	oreja = load("res://oido.gd").new(); add_child(oreja); oreja.armar(self)
+	if not falsa: descanso = load("res://descanso.gd").new(); add_child(descanso); descanso.armar(self)
 	falsa = a.begins_with("--platica-prueba") or a == "--platica-mide" or a.begins_with("--platica-foto") or a.begins_with("--platica-cine"); _camara_ojo(true); cal = load("res://calidad.gd").new(); add_child(cal); cal.armar(self)
 	var voz := cola.get_base_dir(); OS.create_process(voz.path_join("venv/Scripts/pythonw.exe"), [voz.path_join("voz.py"), str(OS.get_process_id())] + (["" + a.get_slice("=", 2)] if a.count("=") > 1 else []))
 	if a == "--platica-mide": _mide_platica()
@@ -474,7 +480,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		quieto = 0.0
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP: _zoom(0.90)
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: _zoom(1.11)
-		elif e.button_index == MOUSE_BUTTON_LEFT and e.double_click: gx = 0.0; gy = 0.03; meta_sub = 0.0; dmeta = 9.3; vx = 0.0; vy = 0.0; luz = 0.0
+		elif e.button_index == MOUSE_BUTTON_LEFT and e.double_click: gx = 0.0; gy = 0.03; meta_sub = 0.46 if platica else 0.0; dmeta = 8.0 if platica else 9.3; vx = 0.0; vy = 0.0; luz = 0.0
 	elif e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_ESCAPE: get_tree().quit()
 
@@ -526,11 +532,11 @@ func _ojos() -> void:
 		m.set_shader_parameter("giro", luz)
 
 func _camara() -> void:
-	var y := lerpf(2.12, centro, smoothstep(3.0, 7.5, dist)) + sub; var m := Vector3(0, y, 0.1); var o := Vector3(sin(gx) * cos(gy), sin(gy), cos(gx) * cos(gy)) * dist; var p := m + o; suelo.visible = p.y > 0.05 and not con_camisa
+	var y := lerpf(2.12, centro, smoothstep(3.0, 7.5, dist)) + sub; var m := Vector3(0, y, 0.1); var o := Vector3(sin(gx) * cos(gy), sin(gy), cos(gx) * cos(gy)) * (dist + atras); var p := m + o; suelo.visible = p.y > 0.05 and not con_camisa
 	var ab := 1.0 - smoothstep(-0.42, -0.14, gy); base_y = lerpf(-1.0, 0.74, ab) if ab > 0.0 else -1.0; piel.set_shader_parameter("base_y", base_y); camisa.visible = con_camisa and ab < 0.98; piel.set_shader_parameter("camisa", 1.0 if camisa.visible else 0.0); camisa.material_override.set_shader_parameter("base_y", base_y); farol.light_energy = 0.42 * ab; farol.position = p + Vector3(0, 0.6, 0)
 	cam.look_at_from_position(p, m); eje.rotation.y = luz + tic * 0.00002; if luz != luz_c: luz_c = luz; cielo.set_shader_parameter("giro", luz)
 	espejo.render_target_update_mode = SubViewport.UPDATE_ALWAYS if suelo.visible and q[5] else SubViewport.UPDATE_DISABLED      # sin piso a la vista no hay reflejo que calcular
-	var a: CameraAttributesPractical = cam.attributes; var foco := dist - 0.95 * cos(gx) * maxf(cos(gx), 0.0) - 0.6 * absf(sin(gx)) ; a.dof_blur_far_distance = foco + 0.35; a.dof_blur_far_transition = 1.5; a.dof_blur_near_distance = maxf(foco - 0.35, 0.1); a.dof_blur_near_transition = 1.4; a.dof_blur_amount = 0.085
+	var a: CameraAttributesPractical = cam.attributes; a.dof_blur_near_enabled = q[7] and atras < 0.05; var foco := dist + atras - 0.95 * cos(gx) * maxf(cos(gx), 0.0) - 0.6 * absf(sin(gx)) ; a.dof_blur_far_distance = foco + 0.35; a.dof_blur_far_transition = 1.5; a.dof_blur_near_distance = maxf(foco - 0.35, 0.1); a.dof_blur_near_transition = 1.4; a.dof_blur_amount = 0.085
 	var t := get_viewport().get_visible_rect().size; espejo.size = Vector2i(t * 0.75) if t.x > 0 else Vector2i(960, 540)
 	# camara reflejada en el plano del piso (imagen de cabeza: se corrige volteando la vista)
 	var py := -0.02; var b := cam.global_transform; var pr := Vector3(b.origin.x, 2.0 * py - b.origin.y, b.origin.z); var fr := -b.basis.z; fr.y = -fr.y; var ur := b.basis.y; ur.y = -ur.y

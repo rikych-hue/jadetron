@@ -1,5 +1,5 @@
 // piel de piedra: mascara marfil, mosaico de turquesa, juntas finas y gema solar en la frente. vis 0 a 1
-uniform float vis = 0.0; uniform float energia = 0.0; uniform float onda = 9.0; uniform float fase = 0.0;
+uniform float vis = 0.0; uniform float energia = 0.0; uniform float onda = 9.0; uniform float oye = 0.0; uniform float presion = 0.0; uniform float fase = 0.0;
 float v_tri(float x, float c, float w) { return max(1.0 - abs(x - c) / w, 0.0); }
 float v_placa(vec3 p) {      // menor que 0: placa verde; mayor: rojo
 	float ax = abs(p.x + 0.014); float zb = mix(0.02, 0.20, smoothstep(1.25, 1.9, p.y)) + 0.10 * smoothstep(2.35, 2.75, p.y) + 0.17 * v_tri(p.y, 2.02, 0.20) - 0.10 * v_tri(p.y, 2.36, 0.16);
@@ -28,8 +28,9 @@ float v_alza(vec3 p) { if (muda >= 1.0) { return 0.0; } vec4 mu = v_muda(p); ret
 float v_anillo(vec3 p) { float r = length(p - vec3(-0.014, 2.79, 0.75)); return exp(-pow((r - onda * 1.25) / 0.16, 2.0)) * smoothstep(2.4, 1.6, onda); }      // la onda de la gema
 float v_ola(vec3 p) { return (mr(p * 3.0 + vec3(0.0, TIME * 0.35, 0.0)) * 0.7 + mr(p * 7.0 - vec3(TIME * 0.2, TIME * 0.5, 0.0)) * 0.3) * (0.8 + 0.5 * energia) + v_anillo(p) * 0.7; }      // altura del metal que fluye
 float v_trama(vec2 f) { return fract(52.9829189 * fract(dot(floor(f), vec2(0.06711056, 0.00583715)))); }
+float v_pecho(vec3 p) { vec2 q = (p.xy - vec2(-0.014, 0.45)) / vec2(0.95, 0.80); float r = dot(q, q); return p.z < -0.35 ? 0.0 : exp(-r * r); }      // zona del nucleo
 bool v_fuera(vec3 p, vec2 f) {      // cambio de densidad: bandas que se vuelven transparentes de abajo hacia arriba
-	if (fase < 0.01) { return false; } float b = 0.5 + 0.5 * sin(p.y * 26.0 - TIME * 7.0 + mr(p * 6.0) * 3.0); float ax = abs(p.x + 0.014); float q = exp(-pow(length(vec2(ax * 0.75, p.y - 1.60)) / 0.34, 6.0)) + exp(-pow(length(vec2(ax - 0.30, (p.y - 2.31) * 1.1)) / 0.26, 6.0)); if (p.z < 0.2) { q = 0.0; } return v_trama(f) < fase * mix(0.25, 0.80, b) * clamp(1.0 - q, 0.0, 1.0); }      // boca y ojos se quedan
+	if (fase < 0.01) { return false; } float b = 0.5 + 0.5 * sin(p.y * 26.0 - TIME * 7.0 + mr(p * 6.0) * 3.0); float ax = abs(p.x + 0.014); float q = exp(-pow(length(vec2(ax * 0.75, p.y - 1.60)) / 0.34, 6.0)) + exp(-pow(length(vec2(ax - 0.30, (p.y - 2.31) * 1.1)) / 0.26, 6.0)); if (p.z < 0.2) { q = 0.0; } return v_trama(f) < fase * mix(0.25, 0.80, b) * (1.0 - v_pecho(p)) * clamp(1.0 - q, 0.0, 1.0); }      // boca y ojos se quedan
 float v_micro(vec3 p) {      // circuitos finisimos bajo la piel
 	float ax = abs(p.x + 0.014); vec2 g = vec2(ax * 1.0 + p.z * 0.35, p.y + 0.10 * sin(ax * 7.0)) * 17.0; vec2 c = floor(g); float h = mz(vec3(c, 3.0)); vec2 f = fract(g) - 0.5; float d = h < 0.35 ? abs(f.x) : (h < 0.7 ? abs(f.y) : (h < 0.88 ? abs(length(f + 0.5) - 0.5) : abs(length(f) - 0.16))); float w = length(fwidth(g)); return (1.0 - smoothstep(0.03, 0.03 + w, d)) * (1.0 - smoothstep(0.25, 0.6, w)); }
 float v_ar(float d) { float f = min(fwidth(d), 0.05) + 0.002; return 1.0 - smoothstep(-f, f, d); }      // relleno donde d < 0
@@ -63,13 +64,32 @@ float v_sol(vec2 u) {      // Piedra del Sol en lineas, radio 1: serpientes de f
 		s = max(s, v_lin(min(v_seg(w, vec2(0.042, -0.096), vec2(0.0, -0.205)), v_seg(w, vec2(0.0, -0.100), vec2(0.0, -0.180))), 0.007));      // lengua de pedernal
 		s = max(s, v_lin(length(w - vec2(0.175, 0.0)) - 0.028, 0.006)); s = max(s, v_lin(length(w - vec2(0.165, -0.065)) - 0.018, 0.005)); }      // orejeras
 	return s; }
+float v_nucleo(vec2 q, float s) {      // el destello de Claude con sus aros, trazado con lineas como el calendario. s: cuanto va dibujado
+	float r = length(q); float a = atan(q.x, q.y) / TAU + 0.5; float la = 1.0 + 0.05 * pow(0.5 + 0.5 * sin(TIME * 5.0), 3.0) + 0.10 * energia;
+	float an = atan(q.y, q.x + 1e-5); float k = floor(an / TAU * 12.0 + 0.5); float h = fract(sin(mod(k, 12.0) * 12.9898 + 4.1) * 43758.5453); float g = k * TAU / 12.0 + (h - 0.5) * 0.14; vec2 e = vec2(cos(g) * q.x + sin(g) * q.y, cos(g) * q.y - sin(g) * q.x);
+	float lg = mix(0.120, 0.180, h) * la * smoothstep(0.0, 0.55, s); float x = 1.0 - smoothstep(0.0, 0.004 + fwidth(r), length(e - vec2(clamp(e.x, 0.0, lg), 0.0)) - mix(0.0135, 0.0075, clamp(e.x / 0.18, 0.0, 1.0)));
+	x = max(x, v_lin(r - 0.222, 0.0065) * step(0.30, fract(a * 9.0 + TIME * 0.35)) * step(a, s * 1.6 - 0.35)); x = max(x, v_lin(r - 0.246, 0.0025) * step(1.0 - a, s * 1.6 - 0.45)); x = max(x, v_lin(r - 0.272, 0.0080) * step(0.55, fract(a * 24.0 - TIME * 0.5)) * step(a, s * 1.6 - 0.55));
+	float c = (fract(a * 8.0) - 0.5) * r * TAU / 8.0; x = max(x, v_lin(c, 0.0040) * step(0.285, r) * step(r, 0.285 + 0.33 * smoothstep(0.55, 1.0, s)));      // conductos que salen hacia el cuerpo
+	return x; }
 vec4 v_calendario(vec3 p, vec3 n) {      // la Piedra del Sol, grande y centrada en el pecho. x: linea, y: dentro, z: radio
 	vec2 q = (p.xy - vec2(-0.014, 0.45)) / 1.85;
-	float r = length(q); return vec4(v_sol(q), (1.0 - smoothstep(1.0, 1.04, r)) * smoothstep(-0.45, -0.10, n.z), r, 0.0); }      // solo al frente
-vec3 v_solcol(vec4 c) { return mix(vec3(0.05, 0.75, 0.30), vec3(1.0, 0.62, 0.12), smoothstep(0.45, 0.90, c.z)); }      // verde al centro, oro afuera
+	float r = length(q); float de = (1.0 - smoothstep(1.0, 1.04, r)) * smoothstep(-0.45, -0.10, n.z);
+	if (fase < 0.01) { return vec4(v_sol(q), de, r, 0.0); }
+	float bo = fase * 2.4 - r; float ca = bo > 0.03 ? 0.0 : v_sol(q); float nu = r < 0.65 ? v_nucleo(q, smoothstep(0.30, 1.0, fase)) : 0.0; float fr = exp(-abs(bo) * 60.0) * step(0.02, r) * (1.0 - smoothstep(0.85, 1.1, r));      // una orilla de luz borra el calendario y nace el nucleo
+	return vec4(max(ca, nu), de, r, max(nu, fr * 0.6)); }      // solo al frente
+vec3 v_verde(vec3 e, vec3 p) {      // mientras escucha, sus lineas son el medidor de un estereo: suben y bajan en verde con la voz de la persona
+	if (oye < 0.002) { return e; }
+	float ni = clamp((energia - 0.10) / 1.7, 0.0, 1.0); float co = floor((p.x + 0.014) * 9.0 + 0.5); float a = fract(sin(co * 91.7) * 437.5); float al = ni * (0.72 + 0.38 * sin(TIME * (7.0 + 6.0 * a) + a * 40.0));
+	float y = p.y > 1.12 ? (p.y - 1.15) / 1.85 : (p.y + 0.95) / 2.0; float pr = smoothstep(al + 0.04, al - 0.02, y) * step(0.01, ni); float tr = smoothstep(0.10, 0.22, abs(fract(y * 15.0) - 0.5) * 2.0);      // prendido hasta esa altura, en tramos
+	float lu = dot(e, vec3(0.6, 0.35, 0.1)); vec3 v = mix(vec3(0.02, 1.0, 0.20), vec3(0.45, 1.0, 0.08), smoothstep(0.45, 1.0, y)); return mix(e, v * min(lu, 0.9) * (0.35 + 4.5 * pr * tr), oye); }
+float v_sombra_n(vec3 p) { float r = length(p.xy - vec2(-0.014, 0.45)) / 1.85; return p.z < -0.35 ? 0.0 : (1.0 - smoothstep(0.24, 0.40, r)) * smoothstep(0.2, 0.9, fase); }      // sobre la plata, un fondo oscuro para que el dibujo se lea
+vec3 v_brasa(vec3 p, vec3 n) {      // luz del nucleo dibujado: igual en todos los trajes
+	if (fase < 0.01) { return vec3(0.0); } vec4 c = v_calendario(p, n); float co = pow(0.5 + 0.5 * sin(c.z * 42.0 - TIME * 9.0), 4.0); float ha = exp(-c.z * c.z * 26.0) * smoothstep(0.35, 1.0, fase);
+	return (mix(vec3(1.0, 0.30, 0.08), vec3(1.0, 0.74, 0.46), exp(-c.z * c.z * 260.0)) * c.w * (1.1 + 1.3 * co + 1.6 * energia) + vec3(1.0, 0.27, 0.07) * ha * (0.05 + 0.10 * energia)) * c.y; }
+vec3 v_solcol(vec4 c) { if (c.w > 0.01) { return vec3(1.0, 0.36, 0.10); } return mix(vec3(0.05, 0.75, 0.30), vec3(1.0, 0.62, 0.12), smoothstep(0.45, 0.90, c.z)); }      // verde al centro, oro afuera
 vec3 v_poder(vec4 c, vec3 p) {      // la energia corre por las lineas: pulsos desde el centro y la onda de la gema
 	float pu = pow(0.5 + 0.5 * sin(c.z * 11.0 - TIME * 2.6), 10.0);
-	return v_solcol(c) * c.x * (0.07 + pu * (0.20 + 0.65 * energia) + v_anillo(p) * 1.2); }
+	if (c.w > 0.01) { return vec3(0.0); } return v_solcol(c) * c.x * (0.07 + pu * (0.20 + 0.65 * energia) + v_anillo(p) * 1.2); }
 float v_greca(vec2 q) {      // greca escalonada (xicalcoliuhqui): escalera y gancho, en una celda de 0 a 1
 	vec2 v[11] = vec2[](vec2(0.0, 0.0), vec2(0.0, 0.33), vec2(0.33, 0.33), vec2(0.33, 0.66), vec2(0.66, 0.66), vec2(0.66, 1.0), vec2(1.0, 1.0), vec2(1.0, 0.08), vec2(0.52, 0.08), vec2(0.52, 0.40), vec2(0.76, 0.40));
 	float d = 10.0; for (int i = 0; i < 10; i++) { d = min(d, v_seg(q, v[i], v[i + 1])); } return d; }
