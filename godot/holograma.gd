@@ -1,5 +1,5 @@
 extends Node3D
-# terminal holografica que sale de la gema de Tonatiuh: lo que Claude hace, lo que dice y lo que la persona escribe. Lee voz/cola/pantalla.log (todo local)
+# terminal holografica que sale de la gema de Jadetron: lo que Claude hace, lo que dice y lo que la persona escribe. Lee voz/cola/pantalla.log (todo local)
 const GEMA := Vector3(-0.014, 2.79, 0.72); const PIV := Vector3(-0.011, 1.38, -0.32); const TAM := Vector2(2.36, 1.70)
 var c; var sv := SubViewport.new(); var txt := RichTextLabel.new(); var pie := Label.new(); var capas := []; var haz := MeshInstance3D.new(); var im := ImmediateMesh.new(); var panel := Node3D.new(); var lineas := []; var pos := 0; var t_lee := 0.0; var van := 0.0; var total := 0; var antes := 0; var abre := 0.0; var visto := 99.0; var vel := 45.0; var ruta := ""; var t := 0.0; var prendido := true; var haciendo := "En espera"
 var vivo := false; var datos := {}; var suave := {}; var hist := []; var tabla := Control.new(); var letra: Font; var hay := false; var esc := 1.0; var modo := "terminal"; var srv := TCPServer.new(); var con: StreamPeerTCP; var pid := -1; var tex := ImageTexture.new(); var titulo: Label; var raya: ColorRect; var escribe := false; var campo := LineEdit.new(); var hablo := false; var jarra := PackedByteArray(); var cuadros := 0; var al_frente := false; var lista := 0; var nivel := 0.0; var golpes := 0; var lento := 0.0; var tope := 0.2; var ritmo := 0.0; var t_golpe := 9.0
@@ -101,7 +101,7 @@ func _youtube(pide: String, con_lista := false) -> void:
 	_cierra_yt()
 	if pide == "": modo = "terminal"; pon(true); entra("hace", "Dime qué video: activa gemayoutube y el nombre o el enlace"); return
 	modo = "youtube"; al_frente = false; txt.visible = false; titulo.text = "YOUTUBE  //  " + pide; prendido = true; visto = 0.0; c.onda = 0.0; jarra.clear(); cuadros = 0
-	_lanza("youtube.py", [pide] + (["mudo"] if c.falsa and OS.get_environment("TONATIUH_SONIDO") == "" else []) + (["lista"] if con_lista else []))
+	_lanza("youtube.py", [pide] + (["mudo"] if c.falsa and OS.get_environment("JADETRON_SONIDO") == "" else []) + (["lista"] if con_lista else []))
 
 func _lanza(que: String, extra: Array) -> void:      # programa que manda imagenes al holograma
 	srv.stop(); srv.listen(0, "127.0.0.1")      # puerto nuevo: un programa anterior ya no se cuela
@@ -150,7 +150,7 @@ func _input(e: InputEvent) -> void:      # Espacio abre el teclado; Enter manda;
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and e.pressed and prendido and c != null:      # clic derecho: cierra la gema abierta
 		get_viewport().set_input_as_handled(); _teclado(false); _cierra_yt(); pon(false); return
 	if not (e is InputEventKey and e.pressed) or c == null: return
-	if e.ctrl_pressed and e.keycode in [KEY_ENTER, KEY_KP_ENTER]:      # Control + Enter: solo Tonatiuh, sin gemas
+	if e.ctrl_pressed and e.keycode in [KEY_ENTER, KEY_KP_ENTER]:      # Control + Enter: solo Jadetron, sin gemas
 		get_viewport().set_input_as_handled(); if not e.echo: _teclado(false); _cierra_yt(); pon(false)
 		return
 	if e.ctrl_pressed and c.pinta == 2 and e.keycode in [KEY_SPACE, KEY_Y, KEY_M, KEY_W, KEY_I]:      # Control + Espacio terminal, Y YouTube, M monitor, W widgets, I ilustra

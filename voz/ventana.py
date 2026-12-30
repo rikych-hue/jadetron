@@ -12,7 +12,7 @@ def terminal():      # las ventanas vienen de la de mas arriba a la de mas abajo
         if u32.IsWindowVisible(h): u32.GetClassNameW(h, b, 100); r.append((bool(u32.IsIconic(h)), len(r), h)) if b.value in CLASES else None
         return True
     u32.EnumWindows(ve, 0); return min(r) if r else None
-def abre(prueba):      # al abrir Tonatiuh: si no hay ninguna terminal, abre una con Claude y deja a Tonatiuh al frente
+def abre(prueba):      # al abrir Jadetron: si no hay ninguna terminal, abre una con Claude y deja a Jadetron al frente
     if terminal() and not prueba: return
     antes = terminal(); wt = os.path.expandvars(r'%LOCALAPPDATA%\Microsoft\WindowsApps\wt.exe'); cl = shutil.which('claude') or str(pathlib.Path.home() / '.local/bin/claude.exe'); cl = [cl, '--model', 'claude-sonnet-5-6'] if not prueba else ['cmd', '/c', cl + ' --version & ping -n 7 127.0.0.1 >nul']
     dire = str(pathlib.Path.home())
@@ -23,7 +23,7 @@ def abre(prueba):      # al abrir Tonatiuh: si no hay ninguna terminal, abre una
         if q and (not antes or q[2] != antes[2]):
             time.sleep(.6); g = u32.FindWindowW('Engine', None)
             if g: u32.SetWindowPos(q[2], g, 0, 0, 0, 0, 0x13); u32.SetForegroundWindow(g)
-            print('abierta', q[2], 'tonatiuh al frente', bool(g) and u32.GetForegroundWindow() == g); return
+            print('abierta', q[2], 'jadetron al frente', bool(g) and u32.GetForegroundWindow() == g); return
 if len(sys.argv) > 3: abre(sys.argv[3] == 'prueba'); sys.exit()
 HP = k32.OpenProcess(0x100000, False, PID); viva = lambda: k32.WaitForSingleObject(HP, 0) != 0
 con = socket.create_connection(('127.0.0.1', PUERTO), 5); con.settimeout(None); fin = threading.Event()

@@ -1,4 +1,4 @@
-"""Tonatiuh se modifica solo cuando se lo piden en su terminal: Claude edita una COPIA del programa (sin poder ejecutar nada), se revisa, se aplica, se cierra y se vuelve a abrir.
+"""Jadetron se modifica solo cuando se lo piden en su terminal: Claude edita una COPIA del programa (sin poder ejecutar nada), se revisa, se aplica, se cierra y se vuelve a abrir.
 Si no abre bien, regresa solo a como estaba. Este archivo no se deja cambiar: es la red de seguridad.
 mejora.py PID cambia "que cambiar" | mejora.py PID deshaz | mejora.py PID reinicia | mejora.py PID cierra"""
 import sys, re, json, time, shutil, filecmp, pathlib, subprocess, py_compile
@@ -21,7 +21,7 @@ def revisa(b):      # revisa sin abrir ventana
         if f.suffix == '.gd':
             q = subprocess.run([str(GODOT), '--headless', '--path', str(b / 'godot'), '--check-only', '--script', 'res://' + f.name], capture_output=True, text=True, encoding='utf-8', errors='ignore', timeout=60, creationflags=NADA); x = q.stdout + q.stderr
             if 'Parse Error' in x: return x[:1500]
-REGLAS = """Eres Tonatiuh, un personaje 3D hecho en Godot 4.8 (carpeta godot/, GDScript con TABULADORES) con ayudantes en Python (carpeta voz/). La persona te pide cambiar tu propio programa. Estas en una copia de trabajo.
+REGLAS = """Eres Jadetron, un personaje 3D hecho en Godot 4.8 (carpeta godot/, GDScript con TABULADORES) con ayudantes en Python (carpeta voz/). La persona te pide cambiar tu propio programa. Estas en una copia de trabajo.
 Archivos: godot/cara.gd (cuerpo, mirada, teclas), godot/holograma.gd (gemas: terminal, youtube, monitor, widgets), godot/personaje.gdshaderinc y demas shaders (colores y brillos), voz/voz.py (voz y ordenes escritas), voz/youtube.py (video y widgets), voz/monitor.py, voz/ventana.py.
 Haz el cambio mas chico que cumpla lo pedido, sin romper lo demas. No puedes ejecutar nada; revisa bien lo que escribes. No borres archivos de la persona, no guardes ni mandes imagenes de la camara, no mandes datos a internet y no quites avisos de privacidad. Si lo pedido no se puede o seria danino, no cambies nada y dilo.
 Al terminar contesta en espanol con UNA frase corta, para decirse en voz alta, sin nombres de archivos."""

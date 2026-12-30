@@ -32,7 +32,7 @@ Nadie puede dar clic ni teclear en ella: nada de botones ni campos; todo arranca
 Ya existe la funcion nacio('nombre'): da los milisegundos (como Date.now()) en que aparecio por primera vez ese widget y los conserva entre cambios. Todo timer o cronometro DEBE calcularse con Date.now() - nacio('nombre-unico'). Al cambiar la pagina conserva los nombres que ya estaban; si piden reiniciar, usa un nombre nuevo. Al llegar a cero, un timer suena unos 5 segundos con WebAudio y parpadea, solo si llego a cero con la pagina abierta.
 Datos reales de la PC cada 2 segundos: addEventListener('message', e => e.data.pc && ...) con {cpu, ram, disco} en porcentaje.
 Si te doy la pagina actual, devuelve la pagina completa con el cambio pedido y conserva los demas widgets, acomodandolos para que todos quepan."""
-SIS_E = """Eres Tonatiuh, un androide sereno que explica con dibujos animados en un holograma mientras habla. Contestas UNICAMENTE con escenas, sin nada antes ni despues. Son de 3 a 6 escenas, cada una exactamente asi:
+SIS_E = """Eres Jadetron, un androide sereno que explica con dibujos animados en un holograma mientras habla. Contestas UNICAMENTE con escenas, sin nada antes ni despues. Son de 3 a 6 escenas, cada una exactamente asi:
 @@@ lo que dices en voz alta en esta escena: una o dos frases cortas, claras y correctas, en espanol sencillo, sin simbolos ni formato
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 441">...</svg>
 El dibujo muestra justo lo que dices: figuras reconocibles, flechas y pocas etiquetas (maximo 5, de 1 a 3 palabras, letra de 30 o mas). ESTILO: holograma vectorial, como plano tecnico de ciencia ficcion: todo son LINEAS de luz (stroke de 2 a 4), nunca rellenos solidos; las figuras llevan fill del mismo color con fill-opacity entre .06 y .16. Dales volumen con lineas interiores finas: esferas con meridianos y paralelos (elipses), cuerpos con malla de alambre, orbitas y cotas punteadas (stroke-dasharray), circulos concentricos, marcas de medicion pequenas. Colores: cian #8fe9ff principal, ambar #ffb84a para energia o lo importante, crema #fff0d6 para texto. No dibujes fondo ni cuadricula: ya existen. Nada encimado ni fuera del marco; deja 20 de margen.
@@ -48,7 +48,7 @@ def explica():      # dibuja escena por escena; cada una se dice y se ve en cuan
         if not cola: time.sleep(.05); continue
         q = cola.pop(0); obra = True; olvida(); escenas.clear(); manda(0, q[:46].encode()); manda(2, 'Preparando el dibujo...'.encode()); x = ''; t = 0; c = [shutil.which('claude') or str(pathlib.Path.home() / '.local/bin/claude.exe'), '-p', '--model', 'claude-sonnet-5-6', '--tools', '', '--strict-mcp-config', '--no-session-persistence', '--output-format', 'stream-json', '--include-partial-messages', '--verbose', '--system-prompt', SIS_E]
         try:
-            (A / 'charla-tonatiuh').mkdir(exist_ok=True); p = subprocess.Popen(c, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=A / 'charla-tonatiuh', creationflags=0x08000000); reloj = threading.Timer(150, p.kill); reloj.start(); p.stdin.write((('YA EXPLICASTE:\n' + antes + '\n\n' if antes else '') + 'EXPLICA: ' + q).encode()); p.stdin.close()
+            (A / 'charla-jadetron').mkdir(exist_ok=True); p = subprocess.Popen(c, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=A / 'charla-jadetron', creationflags=0x08000000); reloj = threading.Timer(150, p.kill); reloj.start(); p.stdin.write((('YA EXPLICASTE:\n' + antes + '\n\n' if antes else '') + 'EXPLICA: ' + q).encode()); p.stdin.close()
             for l in p.stdout:
                 if fin.is_set() or cola: p.kill(); break
                 try: j = json.loads(l)
@@ -67,7 +67,7 @@ def explica():      # dibuja escena por escena; cada una se dice y se ve en cuan
         except (OSError, subprocess.SubprocessError): pass
         if escenas: antes = (antes + '\n' + q + ': ' + ' '.join(e[0] for e in escenas))[-3000:]
         elif not fin.is_set() and not cola: manda(2, 'No pude dibujarlo. Intenta otra vez.'.encode())
-def dicho(t):      # Tonatiuh empezo a decir esta frase: pasa a su escena
+def dicho(t):      # Jadetron empezo a decir esta frase: pasa a su escena
     global version
     f = letras(t); k = version % 100 - 1
     for i in range(max(k, 0), len(escenas)):
@@ -80,8 +80,8 @@ def construye():      # atiende los pedidos uno por uno y ensena el codigo mient
         if not cola: time.sleep(.05); continue
         q = cola.pop(0); obra = True; manda(0, ('Construyendo: ' + q)[:46].encode()); manda(2, 'Pensando el diseño...'.encode()); antes = FW.read_text(encoding='utf-8') if FW.exists() else ''; x = ''; t = 0
         try:
-            c = [shutil.which('claude') or str(pathlib.Path.home() / '.local/bin/claude.exe'), '-p', '--model', 'claude-sonnet-5-6', '--tools', '', '--strict-mcp-config', '--no-session-persistence', '--output-format', 'stream-json', '--include-partial-messages', '--verbose', '--system-prompt', SIS]; (A / 'charla-tonatiuh').mkdir(exist_ok=True)
-            p = subprocess.Popen(c, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=A / 'charla-tonatiuh', creationflags=0x08000000); reloj = threading.Timer(120, p.kill); reloj.start()
+            c = [shutil.which('claude') or str(pathlib.Path.home() / '.local/bin/claude.exe'), '-p', '--model', 'claude-sonnet-5-6', '--tools', '', '--strict-mcp-config', '--no-session-persistence', '--output-format', 'stream-json', '--include-partial-messages', '--verbose', '--system-prompt', SIS]; (A / 'charla-jadetron').mkdir(exist_ok=True)
+            p = subprocess.Popen(c, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=A / 'charla-jadetron', creationflags=0x08000000); reloj = threading.Timer(120, p.kill); reloj.start()
             p.stdin.write((('PAGINA ACTUAL:\n' + antes + '\n\n' if antes else '') + 'PEDIDO: ' + q).encode()); p.stdin.close()
             for l in p.stdout:
                 if fin.is_set(): p.kill(); break
@@ -166,7 +166,7 @@ def cierra(h):      # cierra la ventana de la gema; el navegador completo solo s
         return True
     u32.EnumWindows(ve, 0)
     if pid and not otras: subprocess.run(['taskkill', '/F', '/T', '/PID', str(pid)], capture_output=True, creationflags=0x08000000)
-def escucha(base):      # mide que tan fuerte suena ESTE reproductor (solo el nivel; no graba nada) y se lo manda a Tonatiuh
+def escucha(base):      # mide que tan fuerte suena ESTE reproductor (solo el nivel; no graba nada) y se lo manda a Jadetron
     try:
         import comtypes, psutil; from pycaw.pycaw import AudioUtilities, IAudioMeterInformation
         comtypes.CoInitialize(); med = []; t_b = 0

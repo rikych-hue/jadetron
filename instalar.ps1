@@ -1,4 +1,4 @@
-﻿# Instala Tonatiuh dentro de esta misma carpeta. Descarga solo de los sitios oficiales y comprueba cada archivo.
+﻿# Instala Jadetron dentro de esta misma carpeta. Descarga solo de los sitios oficiales y comprueba cada archivo.
 param([switch]$SinAcceso)
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
 $R = $PSScriptRoot; $M = Join-Path $R 'voz\modelos'; $K = Join-Path $M 'kokoro'; $H = Join-Path $R 'herramientas'
@@ -46,7 +46,7 @@ try {
   Get-Pieza "$d.json" "$M\es_ES-davefx-medium.onnx.json" '7d82d069eccca0f87963bd23c33166fe1ef6d24a6b231543931bfe692397f256'
   Get-Pieza 'https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx' "$M\yunet.onnx" '8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4'
   Write-Host "`n5 de 5  Acceso directo"
-  if (-not $SinAcceso) { $l = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Tonatiuh.lnk')); $l.TargetPath = $g; $l.Arguments = "--path `"$R\godot`" -- --platica"; $l.WorkingDirectory = $R; $l.Save() }
+  if (-not $SinAcceso) { $l = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Jadetron.lnk')); $l.TargetPath = $g; $l.Arguments = "--path `"$R\godot`" -- --platica"; $l.WorkingDirectory = $R; $l.Save() }
   if (-not (Get-Command claude -ErrorAction SilentlyContinue) -and -not (Test-Path -LiteralPath "$HOME\.local\bin\claude.exe")) { Write-Host "`nFALTA Claude Code: instálalo desde https://claude.com/claude-code e inicia sesión." -ForegroundColor Yellow }
-  Write-Host "`nLISTO. Abre 'Tonatiuh' desde el escritorio.`n" -ForegroundColor Green; exit 0
+  Write-Host "`nLISTO. Abre 'Jadetron' desde el escritorio.`n" -ForegroundColor Green; exit 0
 } catch { Write-Host "`nNO SE TERMINÓ: $($_.Exception.Message)`nPuedes correr INSTALAR.bat otra vez: sigue donde se quedó.`n" -ForegroundColor Red; exit 1 }

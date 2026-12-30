@@ -9,7 +9,7 @@ const NIV := [
 var c; var auto := true; var nivel := 3; var caja := PanelContainer.new(); var filas := []; var pie := Label.new(); var boton := Button.new(); var espera := 6.0; var junta := 0.0; var n := 0; var bajos := 0; var ruta := ""
 
 func armar(cara) -> void:
-	c = cara; layer = 5; ruta = c.cola.path_join("../calidad.txt").simplify_path(); var g := OS.get_environment("TONATIUH_CALIDAD")
+	c = cara; layer = 5; ruta = c.cola.path_join("../calidad.txt").simplify_path(); var g := OS.get_environment("JADETRON_CALIDAD")
 	if g == "" and not c.falsa and FileAccess.file_exists(ruta): g = FileAccess.get_file_as_string(ruta).strip_edges()
 	boton.focus_mode = Control.FOCUS_NONE; boton.flat = true; boton.modulate = Color(1, 1, 1, 0.5); boton.add_theme_font_size_override("font_size", 24); boton.add_theme_color_override("font_color", Color("f2d9a0")); boton.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24); boton.grow_horizontal = Control.GROW_DIRECTION_BEGIN; boton.grow_vertical = Control.GROW_DIRECTION_BEGIN; boton.pressed.connect(func() -> void: ver(not caja.visible)); add_child(boton)
 	var es := StyleBoxFlat.new(); es.bg_color = Color(0.05, 0.035, 0.02, 0.94); es.border_color = Color(1.0, 0.62, 0.2, 0.8); es.set_border_width_all(2); es.set_corner_radius_all(14); es.set_content_margin_all(30); caja.add_theme_stylebox_override("panel", es); caja.set_anchors_preset(Control.PRESET_CENTER); caja.grow_horizontal = Control.GROW_DIRECTION_BOTH; caja.grow_vertical = Control.GROW_DIRECTION_BOTH; caja.visible = false; add_child(caja)

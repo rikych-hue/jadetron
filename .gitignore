@@ -7,7 +7,7 @@ herramientas/
 voz/modelos/
 voz/nav/
 voz/cola/
-voz/charla-tonatiuh/
+voz/charla-jadetron/
 voz/estado.txt
 voz/gema.txt
 voz/voz.txt
@@ -20,5 +20,5 @@ __pycache__/
 *.import
 *.parte
 voz/skin*.txt
-voz/charla-tonatiuh/
 voz/di_*.txt
+

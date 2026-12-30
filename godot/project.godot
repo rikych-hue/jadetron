@@ -1,6 +1,6 @@
 config_version=5
 [application]
-config/name="Tonatiuh"
+config/name="Jadetron"
 run/main_scene="res://cara.tscn"
 [display]
 window/size/viewport_width=1920

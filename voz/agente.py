@@ -1,4 +1,4 @@
-"""Ayudantes en segundo plano para Tonatiuh. Cada uno trabaja en su propia carpeta (trabajos/...), puede leer y escribir ahi y buscar en internet, pero no ejecutar programas.
+"""Ayudantes en segundo plano para Jadetron. Cada uno trabaja en su propia carpeta (trabajos/...), puede leer y escribir ahi y buscar en internet, pero no ejecutar programas.
 agente.py MODELO "tarea" """
 import sys, os, json, time, shutil, pathlib, subprocess, re
 A = pathlib.Path(__file__).resolve().parent; COLA = A / 'cola'; MODELOS = {'opus': 'claude-opus-5-6', 'sonnet': 'claude-sonnet-5-6', 'haiku': 'claude-haiku-5-5'}

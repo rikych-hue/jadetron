@@ -77,7 +77,7 @@ vec3 v_mosaico(vec2 u) {      // teselas de turquesa y jade. x: tono, y: junta, 
 	vec2 c = floor(u); vec2 f = fract(u); float a = 8.0; float b = 8.0; vec2 id = c;
 	for (int j = -1; j <= 1; j++) { for (int i = -1; i <= 1; i++) { vec2 o = vec2(float(i), float(j)); vec2 p = o + 0.15 + 0.7 * vec2(mz(vec3(c + o, 1.0)), mz(vec3(c + o, 2.0))) - f; float d = dot(p, p); if (d < a) { b = a; a = d; id = c + o; } else if (d < b) { b = d; } } }
 	return vec3(mz(vec3(id, 5.0)), 1.0 - smoothstep(0.03, 0.11, sqrt(b) - sqrt(a)), mz(vec3(id, 9.0))); }
-vec3 v_arte(vec3 p, out float met, out float rug, out float inc) {      // skin de Mexico: Tonatiuh azteca. Cara blanco marfil, mosaico de turquesa como mascara mexica y grecas de oro por donde corre la energia
+vec3 v_arte(vec3 p, out float met, out float rug, out float inc) {      // skin de Mexico: guerrero azteca. Cara blanco marfil, mosaico de turquesa como mascara mexica y grecas de oro por donde corre la energia
 	float ax = abs(p.x + 0.014); float fr = smoothstep(0.08, 0.20, p.z); float va = mr(p * 6.0) * 0.6 + mr(p * 23.0) * 0.4; float dp = v_placa(p); float gr = mr(p * 90.0);
 	vec3 orocol = vec3(0.90, 0.56, 0.12); vec3 negro = vec3(0.004, 0.004, 0.006);
 	vec3 cara = mix(vec3(0.520, 0.500, 0.455), vec3(0.640, 0.620, 0.575), va) * (0.93 + 0.14 * gr);      // blanco marfil

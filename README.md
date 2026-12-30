@@ -1,10 +1,10 @@
 <div align="center">
 
-# ☀️ TONATIUH
+# 💚 JADETRON
 
 ## ¿Y si Claude Code tuviera rostro, voz y te mirara a los ojos?
 
-![Tonatiuh con sus dos skins](docs/portada.jpg)
+![Jadetron con sus dos skins](docs/portada.jpg)
 
 **Un guerrero solar mexica que vive en tu pantalla, te lee en voz alta lo que hace Claude y proyecta hologramas desde la frente.**
 
@@ -47,11 +47,11 @@ Porque dejas de ver texto y empiezas a platicar con alguien. Lleva la Piedra del
 
 1. Baja esta carpeta y ponla donde quieras.
 2. Doble clic en `INSTALAR.bat`. Si se corta, córrelo de nuevo: sigue donde se quedó.
-3. Abre **Tonatiuh** desde el escritorio.
+3. Abre **Jadetron** desde el escritorio.
 
 Si no hay ninguna terminal abierta, abre una con Claude.
 
-## Teclas (con la ventana de Tonatiuh al frente)
+## Teclas (con la ventana de Jadetron al frente)
 
 | Tecla | Qué hace |
 |---|---|
@@ -68,7 +68,7 @@ Si no hay ninguna terminal abierta, abre una con Claude.
 
 También funcionan escritas en Claude Code: `activa gematerminal`, `activa gemamonitor`, `video de paw patrol`, `quita el video`, `ponme un timer de 10 minutos`, `desactiva gemawidget`, `activa gemailustrativa cómo se forma un eclipse`. En la gema terminal basta con `explícame cómo se forma un eclipse`.
 
-Con un video puesto, las líneas de energía de Tonatiuh siguen el sonido: brillan con el volumen y cada golpe lanza una onda desde la gema. Solo se mide el nivel de ese reproductor; no se graba nada.
+Con un video puesto, las líneas de energía de Jadetron siguen el sonido: brillan con el volumen y cada golpe lanza una onda desde la gema. Solo se mide el nivel de ese reproductor; no se graba nada.
 
 ## Se modifica solo, si se lo pides
 
@@ -80,7 +80,7 @@ Con la gema terminal abierta, Espacio y escribe:
 
 Trabaja en una copia y no puede ejecutar comandos mientras edita. Antes de aplicar el cambio revisa que no tenga errores; si al abrir algo falla, regresa solo a la versión anterior. Las versiones quedan en `copias/`. Aun así, es código nuevo que correrá en tu computadora: pide solo cambios que quieras de verdad.
 
-Al abrir, Tonatiuh aparece sin gemas. Conversa y construye con Claude Sonnet 5.6.
+Al abrir, Jadetron aparece sin gemas. Conversa y construye con Claude Sonnet 5.6.
 
 ## Agentes en segundo plano
 
@@ -88,14 +88,14 @@ Al abrir, Tonatiuh aparece sin gemas. Conversa y construye con Claude Sonnet 5.6
 - `pon a un sonnet a escribir un guion corto`
 - `¿qué hacen los agentes?` y `cancela los agentes`
 
-Hasta tres a la vez. Cada uno guarda su resultado en su carpeta dentro de `trabajos/`; puede buscar en internet, pero no ejecutar programas ni tocar tus otros archivos. Tonatiuh avisa al terminar. Gastan de tu plan de Claude, Opus más que Sonnet.
+Hasta tres a la vez. Cada uno guarda su resultado en su carpeta dentro de `trabajos/`; puede buscar en internet, pero no ejecutar programas ni tocar tus otros archivos. Jadetron avisa al terminar. Gastan de tu plan de Claude, Opus más que Sonnet.
 
 ## Privacidad
 
 - La cámara solo se usa para saber dónde está tu cara. Las imágenes no se guardan ni salen de la computadora. F2 la apaga.
 - La voz se genera en tu computadora, a partir del registro local de Claude Code (`~/.claude/projects`).
 - La gema terminal muestra lo que haya en tu terminal: tenlo en cuenta si compartes pantalla.
-- Lo que escribes en la terminal de Tonatiuh y en los widgets va a Claude, **gasta de tu plan** y no tiene acceso a tus archivos. Las búsquedas de video van a YouTube.
+- Lo que escribes en la terminal de Jadetron y en los widgets va a Claude, **gasta de tu plan** y no tiene acceso a tus archivos. Las búsquedas de video van a YouTube.
 - Los widgets corren aislados: sin internet y sin acceso a tus archivos.
 
 ## Calidad de imagen (gráficos integrados)
@@ -115,7 +115,7 @@ La gema usa su propio navegador, separado del tuyo. Abre `CONFIGURAR YOUTUBE.bat
 
 La cabeza 3D parte de **GNM Head, de Google**. Las voces, el motor 3D y el detector de caras también son de otras personas: Godot, Kokoro, Piper, YuNet, OpenCV y más. **Autores y licencias en [CREDITOS.md](CREDITOS.md).**
 
-Proyecto independiente, sin relación con Anthropic, Google ni YouTube. El personaje está inspirado en Tonatiuh y en la Piedra del Sol; los dibujos se generan con código y la cara no es de ninguna persona.
+Proyecto independiente, sin relación con Anthropic, Google ni YouTube. El personaje está inspirado en Tonatiuh, el dios mexica del sol, y en la Piedra del Sol; los dibujos se generan con código y la cara no es de ninguna persona.
 
 ## Licencia
 

@@ -1,5 +1,5 @@
 extends Node3D
-## Tonatiuh en tiempo real. Clic y arrastrar gira, rueda acerca
+## Jadetron en tiempo real. Clic y arrastrar gira, rueda acerca
 var q := [true, true, true, true, true, true, true, true, true, true]
 var cam := Camera3D.new(); var cam2 := Camera3D.new(); var espejo := SubViewport.new(); var amb := Environment.new(); var amb2: Environment
 var luces := []; var ojos := []; var t_parp := 2.0; var parp := 9.0; var mir := Vector2.ZERO; var sac := Vector2.ZERO; var t_sac := 0.0; var eje := Node3D.new(); var piel: ShaderMaterial; var pest: ShaderMaterial; var malla_piel: MeshInstance3D; var sub := 0.0; var piso: ShaderMaterial; var cielo: ShaderMaterial;
@@ -116,7 +116,7 @@ func _habla(d: float) -> void:
 	var bm := boca_m + Vector3(0.13, 0.0, 0.0) * inh * float(t_inh > 0.0)      # entreabre los labios al tomar aire
 	boca = boca.lerp(bm, 1.0 - exp(-d * (32.0 if suena else 20.0 if t_inh <= 0.0 else 8.0))).clamp(Vector3.ZERO, Vector3.ONE * 1.1); golpe *= exp(-d * 4.2); golpe_s = lerpf(golpe_s, golpe, 1.0 - exp(-d * 15.0)); t_si += d
 	var gm := gesto_b + (Vector3(0.40, 0.10, 0.10) if animo == 2 else Vector3(0.70, 0.0, 0.18)) * golpe_s + Vector3(0.14, 0.0, 0.0) * inh + (Vector3(0.0, 0.0, 0.22) if corre and not abre and t_sil > 0.12 else Vector3.ZERO); gm.z = minf(gm.z, 1.1) * (1.0 - 0.45 * minf(boca.y, 1.0)); if platica: gm = Vector3(gm.x * 0.8 + 0.30, -0.55, clampf(gm.z * 0.45 + 0.85, 0.0, 1.45) * (0.55 if pinta == 2 else 1.0) * (1.0 - 0.15 * minf(boca.y, 1.0)))      # platicando: siempre amable, sonrisa puesta y ceno relajado
-	if pinta == 2: gm = Vector3(gm.x * 0.38 - 0.05, 0.10, clampf(gm.z * 0.30, 0.0, 0.42))      # Tonatiuh: sereno, atento, seguro
+	if pinta == 2: gm = Vector3(gm.x * 0.38 - 0.05, 0.10, clampf(gm.z * 0.30, 0.0, 0.42))      # Jadetron: sereno, atento, seguro
 	gesto = gesto.lerp(gm, 1.0 - exp(-d * 9.0)); ladeo = lerpf(ladeo, ladeo_m, 1.0 - exp(-d * 11.0)); giro = giro.lerp(giro_m, 1.0 - exp(-d * 3.0))
 	if not corre and boca.length() + gesto.length() + absf(ladeo) + giro.length() * 4.0 + golpe_s + inh < 0.008: boca = Vector3.ZERO; gesto = Vector3.ZERO; ladeo = 0.0; giro = Vector3.ZERO; golpe_s = 0.0; inh = 0.0; vivo = false
 	_boca()
@@ -253,7 +253,7 @@ func _skin(m: bool, anima := true) -> void:      # F8 o "skin plateado" / "skin 
 	if platica: dmeta = 8.6 if m else 9.6; meta_sub = 0.42 if m else 0.50      # se aleja un poco para que se vea el calendario del cuerpo
 	onda = 0.0; pide_som = true
 
-func _pinta(_k: int) -> void:      # 0 sin pintura, 1 marca roja, 2 Tonatiuh completo
+func _pinta(_k: int) -> void:      # 0 sin pintura, 1 marca roja, 2 Jadetron completo
 	var k := 2; pinta = k; _cambia_cara(k == 2); var v := float(k == 2); ojos[0].set_shader_parameter("vis", v); piel.set_shader_parameter("rasura", Vector4.ONE); piel.set_shader_parameter("vis", v); (camisa.material_override as ShaderMaterial).set_shader_parameter("vis", v)
 	if luces.size() > 2:      # luz de pelicula: principal mas contrastada y contraluz azulado
 		luces[0].light_energy = 1.12 if k == 2 else 1.30; luces[1].light_energy = 0.16 if k == 2 else 0.36; luces[2].light_energy = 3.4 if k == 2 else 1.1; luces[2].light_color = Color(0.62, 0.84, 1.0) if k == 2 else Color(1, 0.99, 0.97); luces[2].light_specular = 0.5 if k == 2 else 0.16; amb.ambient_light_energy = 0.24 if k == 2 else 0.36
@@ -347,8 +347,8 @@ func _sigue_audio() -> void:
 func _mide_platica() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED); Engine.max_fps = 0; await get_tree().create_timer(3.0).timeout; var v := get_viewport()
 	var L: Array = []; for i in 5: L.append([cal.NOM[i], func() -> void: cal.elige(i + 1, false); Engine.max_fps = 0; DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)])
-	if OS.get_environment("TONATIUH_BAJA") != "":      # revisa el menu y que en automatica baje sola
-		var car := OS.get_environment("TONATIUH_BAJA"); DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED); holo.orden("si monitor "); cal.elige(0, false); cal.aplica(3)
+	if OS.get_environment("JADETRON_BAJA") != "":      # revisa el menu y que en automatica baje sola
+		var car := OS.get_environment("JADETRON_BAJA"); DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED); holo.orden("si monitor "); cal.elige(0, false); cal.aplica(3)
 		var te := func(k: int) -> void: var ev := InputEventKey.new(); ev.keycode = k; ev.pressed = true; Input.parse_input_event(ev)
 		for k in 9:
 			await get_tree().create_timer(4.0).timeout; print("t ", (k + 1) * 4, " ", cal.NOM[cal.nivel], " fps ", Engine.get_frames_per_second())
@@ -359,7 +359,7 @@ func _mide_platica() -> void:
 		k[1].call(); await get_tree().create_timer(0.7).timeout
 		var t0 := Time.get_ticks_usec(); var n := 0
 		while Time.get_ticks_usec() - t0 < 1500000: await get_tree().process_frame; n += 1
-		print("mide ", k[0], ": ", snappedf((Time.get_ticks_usec() - t0) / 1000.0 / n, 0.1), " ms"); if OS.get_environment("TONATIUH_FOTOS") != "": get_viewport().get_texture().get_image().save_png(OS.get_environment("TONATIUH_FOTOS").path_join("cal_%s.png" % k[0].left(3).replace("í", "i")))
+		print("mide ", k[0], ": ", snappedf((Time.get_ticks_usec() - t0) / 1000.0 / n, 0.1), " ms"); if OS.get_environment("JADETRON_FOTOS") != "": get_viewport().get_texture().get_image().save_png(OS.get_environment("JADETRON_FOTOS").path_join("cal_%s.png" % k[0].left(3).replace("í", "i")))
 	get_tree().quit()
 
 func _prueba_platica(car: String) -> void:
