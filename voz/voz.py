@@ -39,9 +39,9 @@ def orden(t):      # activa / desactiva gematerminal o gemayoutube, escrito o di
     import unicodedata; p = ''.join(c for c in unicodedata.normalize('NFD', t) if unicodedata.category(c) != 'Mn'); r = re.search(r'\b(des)?activa(?:r|me)?\s+(?:la\s+)?gema\s*(terminal|monitor|widgets?|ilustrativa|ilustra|you\s*tube)\b[\s:,]*(.*)', p, re.I | re.S)
     d = re.fullmatch(r'\s*(?:(?:oye\s+)?(?:jadetron|jade)[\s,]+)?(?:(?:pon(?:me|er)?|reproduce|abre|quiero(?:\s+ver)?|busca(?:me)?|muestra(?:me)?)\s+)?(?:(?:un|el|los|unos)\s+)?videos?\s+(?:de|del)\s+(.{2,60}?)[\s.!?]*', p, re.I)
     q = re.fullmatch(r'\s*(?:(?:oye\s+)?(?:jadetron|jade)[\s,]+)?(?:(?:pon(?:me|te|er)?|cambia|abre|usa|sube|baja)\s+)?(?:(?:en|a|la|el|menu|de|configuracion)\s+)*calidad(?:\s+(?:de\s+)?(?:imagen|render|grafica))?(?:\s+(?:a|en))?(?:\s+(automatica|auto|minima|baja|media|alta|ultra))?[\s.!]*', p, re.I)
-    s = re.fullmatch(r'\s*(?:(?:oye\s+)?(?:jadetron|jade)[\s,]+)?(?:(?:pon(?:me|te|er)?|cambia|usa|activa)\s+)?(?:(?:en|a|al|el|tu|de|mi)\s+)*(?:(?:skin|piel|modo|traje)\s+(?:(?:de|a|estilo)\s+)?(?:la\s+)?(mercurio|platead[oa]|plata|mexico|mexican[oa]|seleccion(?:\s+mexicana)?)|(?<=de )(mercurio))[\s.!]*', p, re.I)
+    s = re.fullmatch(r'\s*(?:(?:oye\s+)?(?:jadetron|jade)[\s,]+)?(?:(?:pon(?:me|te|er)?|cambia|usa|activa)\s+)?(?:(?:en|a|al|el|tu|de|mi)\s+)*(?:(?:skin|piel|modo|traje)\s+(?:(?:de|a|estilo)\s+)?(?:la\s+)?(mercurio|platead[oa]|plata|mexico|mexican[oa]|seleccion(?:\s+mexicana)?|lineas?|neon|tricolor|bandera)|(?<=de )(mercurio))[\s.!]*', p, re.I)
     if not r and s:
-        n = (s[1] or s[2]).lower(); pantalla('orden', 'si skin ' + ('mercurio' if n.startswith(('mercurio', 'plat')) else 'mexico')); return True
+        n = (s[1] or s[2]).lower(); pantalla('orden', 'si skin ' + ('mercurio' if n.startswith(('mercurio', 'plat')) else 'lineas' if n.startswith(('linea', 'neon', 'tricolor', 'bandera')) else 'mexico')); return True
     if not r and q: pantalla('orden', 'si calidad ' + (q[1] or '')); return True
     if not r and d: pantalla('orden', 'si youtube ' + (t[d.start(1):d.end(1)] if len(p) == len(t) else d[1])); return True
     if not r and re.fullmatch(r'\s*(?:quita|apaga|cierra|para)\s+(?:el\s+|ese\s+)?video[\s.!]*', p, re.I): pantalla('orden', 'no youtube '); return True

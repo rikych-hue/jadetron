@@ -73,7 +73,7 @@ func orden(que: String) -> void:      # "activa gematerminal" / "desactiva gemat
 		if si: _youtube(pide)
 		elif modo == "youtube": _cierra_yt(); pon(false)
 	elif cual == "skin":
-		c._skin(pide == "mercurio")
+		c._skin(pide == "mercurio", true, pide == "lineas")
 	elif cual == "calidad":
 		if pide == "" or not c.cal.pide(pide): c.cal.ver(true)
 		else: c.cal.elige(0 if c.cal.auto else c.cal.nivel + 1)

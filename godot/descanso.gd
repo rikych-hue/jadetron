@@ -27,7 +27,7 @@ func _process(d: float) -> void:
 		c.onda = 0.0
 		if te_ve and c.hay_base: c.base_x = c.ult_x; c.base_yy = c.ult_y
 	velo.visible = u < 1.0; dice.visible = u < 1.0 and not fuera
-	if velo.visible: m.set_shader_parameter("u", u); m.set_shader_parameter("tono", Color(0.62, 0.80, 1.0) if c.mercurio else Color(1.0, 0.62, 0.18))
+	if velo.visible: m.set_shader_parameter("u", u); m.set_shader_parameter("solo", float(c.linea)); m.set_shader_parameter("tono", Color(0.9, 0.95, 1.0) if c.linea else Color(0.62, 0.80, 1.0) if c.mercurio else Color(1.0, 0.62, 0.18))
 	if dice.visible: var ll := int(u * 28.0); dice.text = "%s   %s%s   %d %%" % [PASOS[mini(int(u * 5.0), 4)], "█".repeat(ll), "░".repeat(28 - ll), int(u * 100.0)]; dice.modulate.a = clampf(minf(u / 0.03, (1.0 - u) / 0.05), 0.0, 1.0)
 	if fuera and u <= 0.0 and not get_viewport().disable_3d: _dibuja(false)
 

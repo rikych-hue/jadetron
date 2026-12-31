@@ -189,7 +189,7 @@ func _te_sigue(d: float) -> void:
 	if t_cab > 0.14: cab_m = cab_m.lerp(mc, 1.0 - exp(-d * 9.0)); if mc.distance_to(cab_m) < 0.012: t_cab = 0.0      # la cabeza reacciona despues que los ojos
 	largo_m = largo_m.lerp(mc, 1.0 - exp(-d * 0.8)); cab_s = cab_s.lerp(cab_m * Vector2(0.78, 0.66) + largo_m * Vector2(0.34, 0.33) + Vector2(0.0, -0.105), 1.0 - exp(-d * 6.0))
 
-var descanso; var holo; var lado_h := 0.0; var atras := 0.0; var t_holo := 0.0; var flota := 0.0; var capa: MeshInstance3D; var mallas := {}; var caras := {}; var con_vis := false; var energia := 0.0; var fase := 0.0; var t_fase := 5.0; var onda := 9.0
+var descanso; var linea := false; var lleno := 1.0; var trazos: MeshInstance3D; var holo; var lado_h := 0.0; var atras := 0.0; var t_holo := 0.0; var flota := 0.0; var capa: MeshInstance3D; var mallas := {}; var caras := {}; var con_vis := false; var energia := 0.0; var fase := 0.0; var t_fase := 5.0; var onda := 9.0
 func _cambia_cara(vi: bool) -> void:      # carga la cabeza del personaje
 	if vi == con_vis: return
 	if caras.is_empty():
@@ -218,6 +218,7 @@ func _poder(d: float) -> void:      # la gema late con la voz, la energia sale d
 	var ene := maxf(voz, 0.04 + 1.25 * holo.ritmo * holo.ritmo) if mus else 0.25 + 0.75 * voz; var oi: float = oreja.brillo if oreja else 0.0; if oi > 0.01: ene = lerpf(ene, 0.10 + 1.7 * oreja.nivel_s, oi)      # te escucha: su poder sigue tu voz
 	energia = lerpf(energia, ene, 1.0 - exp(-d * (22.0 if mus or oi > 0.5 else 8.0))); onda += d * (2.4 if mus else 1.5); t_fase -= d
 	if not mus and ((golpe > 0.8 and onda > 2.2) or onda > 6.0): onda = 0.0
+	_traza(d)
 	if t_fase < -5.0: t_fase = randf_range(9.0, 16.0)
 	fase = smoothstep(0.0, 1.1, -t_fase) * (1.0 - smoothstep(3.9, 5.0, -t_fase)) if cal == null or cal.nivel > 0 else 0.0; capa.material_override.set_shader_parameter("aire", aire); flota += d; cam.v_offset = 0.055 * sin(flota * 0.9) + 0.018 * sin(flota * 2.1); cam.h_offset = lado_h + 0.022 * sin(flota * 0.53);      # flota apenas
 	var ms: Array = [piel, camisa.material_override, capa.material_override] + ojos
@@ -247,13 +248,33 @@ func _cascabel() -> void:      # ruido de cascabel mientras cambian las escamas:
 	sonaja.stream = w; sonaja.play()
 
 var arte := 1      # 1: skin mexicano, 0: plateado
-func _skin(m: bool, anima := true) -> void:      # F8 o "skin plateado" / "skin mexicano"; se recuerda en voz/skin_2.txt
+func _ligero() -> void:      # las lineas no necesitan sombras, piel ni desenfoque: la tarjeta trabaja mucho menos
+	if not linea: return
+	var v := get_viewport(); v.msaa_3d = Viewport.MSAA_DISABLED; v.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA; RenderingServer.sub_surface_scattering_set_quality(RenderingServer.SUB_SURFACE_SCATTERING_QUALITY_DISABLED); q[7] = false; cam.attributes.dof_blur_far_enabled = false; cam.attributes.dof_blur_near_enabled = false; piel.set_shader_parameter("ligero", 1.0); pelicula.visible = false
+	for l in luces: l.shadow_enabled = false
+	if grande: v.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR; v.scaling_3d_scale = minf(0.75, v.scaling_3d_scale)
+
+func _traza(d: float) -> void:
+	lleno = move_toward(lleno, 0.0 if linea else 1.0, minf(d, 0.1) / 1.8)
+	if trazos: trazos.visible = lleno < 1.0
+	if lleno < 1.0:
+		if trazos == null:
+			trazos = MeshInstance3D.new(); var qm := QuadMesh.new(); trazos.mesh = qm; trazos.extra_cull_margin = 16384.0; trazos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var mt := ShaderMaterial.new(); mt.shader = load("res://lineas.gdshader"); mt.render_priority = -120; trazos.material_override = mt; add_child(trazos)
+		trazos.visible = true; var mm: ShaderMaterial = trazos.material_override; var ta := get_viewport().get_visible_rect().size; mm.set_shader_parameter("lleno", lleno); mm.set_shader_parameter("energia", energia); mm.set_shader_parameter("onda", onda); mm.set_shader_parameter("oye", oreja.brillo if oreja else 0.0); mm.set_shader_parameter("gema", cam.unproject_position(holo.PIV + _cabeza() * (holo.GEMA - holo.PIV)) / ta if holo else Vector2(0.5, 0.2))
+		if holo:      # donde caen en pantalla los rasgos que van en blanco
+			var cb = _cabeza(); var pv: Vector3 = holo.PIV; var u: float = (cam.unproject_position(pv + cb * (Vector3(-0.014, 1.62, 0.72) - pv)) - cam.unproject_position(pv + cb * (Vector3(-0.014, 2.79, 0.72) - pv))).length() / 1.17 / ta.y; var ra := []
+			for r in [[Vector3(-0.32, 2.31, 0.62), 0.21, 0.125], [Vector3(0.29, 2.31, 0.62), 0.21, 0.125], [Vector3(-0.014, 2.05, 0.85), 0.17, 0.25], [Vector3(-0.014, 1.63, 0.72), 0.42, 0.12], [Vector3(-0.014, 2.79, 0.72), 0.10, 0.125], [Vector3(-0.014, 2.31, 0.45), 0.86, 0.20]]: var sp := cam.unproject_position(pv + cb * (r[0] - pv)) / ta; ra.append(Vector4(sp.x, sp.y, r[1] * u, r[2] * u))
+			var pe := cam.unproject_position(Vector3(-0.014, 0.45, 0.25)) / ta; mm.set_shader_parameter("rasgo", ra); mm.set_shader_parameter("pecho", Vector4(pe.x, pe.y, 0.56 * u, smoothstep(0.5, 1.0, fase)))
+
+func _skin(m: bool, anima := true, li := false) -> void:      # F8 o "skin plateado" / "skin mexicano" / "skin lineas"; se recuerda en voz/skin_2.txt
 	var cambia := anima and m != mercurio
-	mercurio = m; arte = 0 if m else 1; var v := float(m)
+	mercurio = m; arte = 0 if m else 1; var v := float(m); var era := linea; linea = li; if not anima: lleno = 0.0 if li else 1.0
+	for x in ([piel, capa.material_override if capa else null, camisa.material_override if camisa else null]): if x: x.set_shader_parameter("trazo", float(li))
+	if cal and era != li: cal.aplica(cal.nivel)
 	for mt in [piel, camisa.material_override, capa.material_override] + ojos: mt.set_shader_parameter("merc", v)
 	_muda(0.0 if cambia else 1.0)
 	if cambia: _cascabel()
-	var f := FileAccess.open(cola.path_join("../skin_2.txt"), FileAccess.WRITE); if f: f.store_string("mercurio" if m else "mexico")
+	var f := FileAccess.open(cola.path_join("../skin_2.txt"), FileAccess.WRITE); if f: f.store_string("lineas" if li else "mercurio" if m else "mexico")
 	if platica: dmeta = 8.0; meta_sub = 0.42 if m else 0.50      # se aleja un poco para que se vea el calendario del cuerpo
 	onda = 0.0; pide_som = true
 
@@ -282,7 +303,7 @@ func _platica(a: String) -> void:
 	platica = true; cola = ProjectSettings.globalize_path("res://").path_join("../voz/cola").simplify_path(); add_child(bocina)
 	var w := get_window(); w.title = "Claude"; w.min_size = Vector2i(427, 240); _tamano(not a.ends_with("chica"))
 	gx = 0.0; gy = 0.02; dist = 8.0; dmeta = 8.0; sub = 0.42; meta_sub = 0.42; hablando = true; bocina.pitch_scale = 0.95      # un poco mas grave
-	_pinta(2); var sg := FileAccess.get_file_as_string(cola.path_join("../skin_2.txt")).strip_edges(); _skin(sg == "mercurio", false); get_viewport().msaa_3d = Viewport.MSAA_2X; get_viewport().positional_shadow_atlas_size = 4096; amb.ssao_enabled = false; t_somb = 0.066      # para que vaya fluido a 1080
+	_pinta(2); var sg := FileAccess.get_file_as_string(cola.path_join("../skin_2.txt")).strip_edges(); _skin(sg == "mercurio", false, sg == "lineas"); get_viewport().msaa_3d = Viewport.MSAA_2X; get_viewport().positional_shadow_atlas_size = 4096; amb.ssao_enabled = false; t_somb = 0.066      # para que vaya fluido a 1080
 	var cl := CanvasLayer.new(); add_child(cl); foco = Label.new(); foco.position = Vector2(28, 1020); foco.add_theme_font_size_override("font_size", 28); foco.modulate = Color(1, 1, 1, 0.5); foco.add_theme_color_override("font_color", Color("f2d9a0")); cl.add_child(foco)
 	amb.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL      # el cielo de reflejos por partes: rehacerlo entero en cada cuadro era mas de la mitad del trabajo
 	holo = load("res://holograma.gd").new(); add_child(holo); holo.armar(self)
@@ -468,7 +489,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			if e.keycode == KEY_F5: base_x = ult_x; base_yy = ult_y; return      # F5: aqui estoy de frente
 			if e.keycode == KEY_F11: _tamano(not grande); return
 			if e.keycode == KEY_F7: pide_c = true; return
-			if e.keycode == KEY_F8: _skin(not mercurio); return      # mexicano <-> plateado
+			if e.keycode == KEY_F8: _skin(not mercurio and not linea, true, mercurio); return      # mexicano, plateado, lineas
 			if e.keycode == KEY_F2: _camara_ojo(not srv.is_listening()); return
 			if e.keycode != KEY_ESCAPE: return
 	if zoom_m and e is InputEventMouseMotion: _zoom(exp(-(e.relative.x - e.relative.y) * 0.006)); return

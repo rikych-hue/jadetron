@@ -41,7 +41,7 @@ func aplica(k: int) -> void:
 	c.q[3] = a[4]; c.q[7] = a[6]; c.q[8] = a[7]; c._aplicar(); c.amb.ssao_enabled = false
 	c.piel.set_shader_parameter("ligero", 1.0 if a[8] else 0.0); c.pelicula.visible = k > 0
 	for i in 3: c.luces[i].shadow_enabled = i < a[9]
-	c._tamano(c.grande, false); c.pide_som = true; _pinta()
+	c._tamano(c.grande, false); c.pide_som = true; _pinta(); c._ligero()
 
 func escala() -> float: return NIV[nivel][0]
 func cuadros() -> int: return NIV[nivel][10]

@@ -45,6 +45,7 @@ Godot (godot/) ── abre ──> voz/voz.py       lee el registro local de Cla
 | `godot/cara.gd` | Personaje, movimiento, cámara 3D, teclas |
 | `godot/holograma.gd` | Gemas y ventana holográfica |
 | `godot/oido.gd` | Los dos modos: voz sin terminal, teclado con terminal. F9 asigna botones |
+| `godot/lineas.gdshader` | Skin de líneas; lo que apaga para ahorrar está en `_ligero()` de `cara.gd` |
 | `godot/descanso.gd` | Se va cuando la cámara no ve a nadie (`ESPERA`) y vuelve armándose (`ARMA`), en segundos |
 | `voz/voz.py` | Voces (`VOCES`), hilos del procesador (`intra_op_num_threads`) |
 | `voz/cabeza.py` | Cámara: resolución, cuadros, tamaño de imagen para buscar la cara (`ANCHO_IA`) |
@@ -127,9 +128,9 @@ Se elige con F4. También puedes escribir la palabra en `voz\calidad.txt` y el n
 
 | Pasa esto | Prueba en este orden |
 |---|---|
-| Va a tirones | Baja un nivel en F4. Cierra otros programas que usen la tarjeta. Revisa que use la dedicada. Al final, crea un nivel propio |
+| Va a tirones | Prueba el skin de líneas (F8 o `lineas` en `voz/skin_2.txt`): usa cerca de la mitad de la tarjeta. Baja un nivel en F4. Cierra otros programas que usen la tarjeta. Revisa que use la dedicada. Al final, crea un nivel propio |
 | La laptop usa la tarjeta equivocada | Agrega `--gpu-index N` antes de `--path` en el acceso directo, en `ABRIR JADETRON.bat` y en `abre()` de `voz/mejora.py`. El número sale abriendo Godot con `--verbose`. O pídele que ponga Godot en "Alto rendimiento" en Configuración > Sistema > Pantalla > Gráficos |
-| Se calienta o hace mucho ruido | Baja un nivel. Limita a 30 cuadros (última columna de `NIV`). Revisa que tenga ventilación |
+| Se calienta o hace mucho ruido | Skin de líneas. Baja un nivel. Limita a 30 cuadros (última columna de `NIV`). Revisa que tenga ventilación |
 | Tarda mucho en empezar a hablar | Voz `2`. Si usa Kokoro, ajusta `intra_op_num_threads` cerca del número de núcleos físicos, sin pasarte |
 | La boca va adelantada o atrasada | Casi siempre es Bluetooth o un programa de efectos de audio. Prueba con cable o sin efectos. Si queda un retraso fijo, ajusta el `+ 0.035` (segundos) de la línea que usa `get_playback_position()` en `cara.gd` |
 | No se oye | Revisa la salida predeterminada y el volumen de Godot en el mezclador de Windows. Comprueba que `voz.py` esté corriendo |

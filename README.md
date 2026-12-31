@@ -34,7 +34,20 @@ Porque dejas de ver texto y empiezas a platicar con alguien. Lleva la Piedra del
 
 ![Skin mexicano y skin plateado](docs/skins.jpg)
 
-**F8** cambia de skin, o escribe `skin mexicano` o `skin plateado`.
+**F8** cambia de skin, o escribe `skin mexicano`, `skin plateado` o `skin líneas`.
+
+### Skin de líneas: el que menos gasta
+
+![Skin de líneas](docs/skin-lineas.jpg)
+
+Sus rasgos van en blanco y su energía recorre las grecas en verde y rojo, al azar. Como apaga sombras, piel y desenfoque, **la tarjeta de video trabaja cerca de la mitad**. Medido en la computadora donde se hizo, en calidad Alta y a 60 cuadros por segundo:
+
+| Skin | Uso de la tarjeta | Consumo | Temperatura |
+|---|---|---|---|
+| Mexicano | 60 % | 85 W | 80 °C |
+| Líneas | 35 % | 47 W | 65 °C |
+
+Es buena opción para tenerlo abierto todo el día o si tu computadora se calienta.
 
 ---
 
@@ -72,7 +85,7 @@ En los dos casos el mensaje va al Claude Code que tengas abierto. Si no hay ning
 
 **Cada computadora es distinta.** Jadetron se hizo y se probó en una sola, con una tarjeta de video potente. En la tuya puede ir lento, calentarse o sonar diferente. No lo abandones por eso: pídele a tu asistente que lo adapte.
 
-**Lo rápido:** presiona **F4** y elige **Baja** o **Mínima**. Si no usas la cámara, apágala con **F2**.
+**Lo rápido:** presiona **F4** y elige **Baja** o **Mínima**. Prueba también el **skin de líneas** (**F8**), que gasta cerca de la mitad. Si no usas la cámara, apágala con **F2**.
 
 **Lo mejor:** abre Claude Code en la carpeta de Jadetron. Ahí viene [CLAUDE.md](CLAUDE.md), una guía que él lee solo para saber cómo funciona, instalarlo y ajustarlo a tu equipo. Pega esto:
 

@@ -1,5 +1,5 @@
 // piel de piedra: mascara marfil, mosaico de turquesa, juntas finas y gema solar en la frente. vis 0 a 1
-uniform float vis = 0.0; uniform float energia = 0.0; uniform float onda = 9.0; uniform float oye = 0.0; uniform float presion = 0.0; uniform float fase = 0.0;
+uniform float vis = 0.0; uniform float energia = 0.0; uniform float onda = 9.0; uniform float oye = 0.0; uniform float presion = 0.0; uniform float fase = 0.0; uniform float trazo = 0.0;
 float v_tri(float x, float c, float w) { return max(1.0 - abs(x - c) / w, 0.0); }
 float v_placa(vec3 p) {      // menor que 0: placa verde; mayor: rojo
 	float ax = abs(p.x + 0.014); float zb = mix(0.02, 0.20, smoothstep(1.25, 1.9, p.y)) + 0.10 * smoothstep(2.35, 2.75, p.y) + 0.17 * v_tri(p.y, 2.02, 0.20) - 0.10 * v_tri(p.y, 2.36, 0.16);
@@ -30,7 +30,7 @@ float v_ola(vec3 p) { return (mr(p * 3.0 + vec3(0.0, TIME * 0.35, 0.0)) * 0.7 + 
 float v_trama(vec2 f) { return fract(52.9829189 * fract(dot(floor(f), vec2(0.06711056, 0.00583715)))); }
 float v_pecho(vec3 p) { vec2 q = (p.xy - vec2(-0.014, 0.45)) / vec2(0.95, 0.80); float r = dot(q, q); return p.z < -0.35 ? 0.0 : exp(-r * r); }      // zona del nucleo
 bool v_fuera(vec3 p, vec2 f) {      // cambio de densidad: bandas que se vuelven transparentes de abajo hacia arriba
-	if (fase < 0.01) { return false; } float b = 0.5 + 0.5 * sin(p.y * 26.0 - TIME * 7.0 + mr(p * 6.0) * 3.0); float ax = abs(p.x + 0.014); float q = exp(-pow(length(vec2(ax * 0.75, p.y - 1.60)) / 0.34, 6.0)) + exp(-pow(length(vec2(ax - 0.30, (p.y - 2.31) * 1.1)) / 0.26, 6.0)); if (p.z < 0.2) { q = 0.0; } return v_trama(f) < fase * mix(0.25, 0.80, b) * (1.0 - v_pecho(p)) * clamp(1.0 - q, 0.0, 1.0); }      // boca y ojos se quedan
+	if (fase < 0.01 || trazo > 0.5) { return false; } float b = 0.5 + 0.5 * sin(p.y * 26.0 - TIME * 7.0 + mr(p * 6.0) * 3.0); float ax = abs(p.x + 0.014); float q = exp(-pow(length(vec2(ax * 0.75, p.y - 1.60)) / 0.34, 6.0)) + exp(-pow(length(vec2(ax - 0.30, (p.y - 2.31) * 1.1)) / 0.26, 6.0)); if (p.z < 0.2) { q = 0.0; } return v_trama(f) < fase * mix(0.25, 0.80, b) * (1.0 - v_pecho(p)) * clamp(1.0 - q, 0.0, 1.0); }      // boca y ojos se quedan
 float v_micro(vec3 p) {      // circuitos finisimos bajo la piel
 	float ax = abs(p.x + 0.014); vec2 g = vec2(ax * 1.0 + p.z * 0.35, p.y + 0.10 * sin(ax * 7.0)) * 17.0; vec2 c = floor(g); float h = mz(vec3(c, 3.0)); vec2 f = fract(g) - 0.5; float d = h < 0.35 ? abs(f.x) : (h < 0.7 ? abs(f.y) : (h < 0.88 ? abs(length(f + 0.5) - 0.5) : abs(length(f) - 0.16))); float w = length(fwidth(g)); return (1.0 - smoothstep(0.03, 0.03 + w, d)) * (1.0 - smoothstep(0.25, 0.6, w)); }
 float v_ar(float d) { float f = min(fwidth(d), 0.05) + 0.002; return 1.0 - smoothstep(-f, f, d); }      // relleno donde d < 0
