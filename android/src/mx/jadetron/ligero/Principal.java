@@ -106,11 +106,15 @@ public class Principal extends Activity {
     void elige(int n) { motor.pulso = true; traje(n); getSharedPreferences("jadetron", 0).edit().putInt("skin", n).apply(); cara.di(TRAJES[n], 1500); }
     /** El boton de la esquina. El ahorro de pila solo se pone desde aqui. */
     void trajes() { new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Trajes").setSingleChoiceItems(TRAJES, motor.skin, (d, i) -> { d.dismiss(); elige(i); }).show(); }
+    /** La galeria de Samsung si esta; si no, el selector de Android. Las dos dejan elegir varios. */
+    Intent galeria() {
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"}), s = new Intent(i).setPackage("com.sec.android.gallery3d"); return s.resolveActivity(getPackageManager()) != null ? s : i;
+    }
     /** La gema: fotos, videos o archivos para Claude. */
     void manda() {
         if (Nucleo.vivo == null) return;
         new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Mandar a Jadetron").setItems(new String[]{"Fotos y videos", "Archivos"}, (d, i) -> {
-            Intent x = i == 0 ? new Intent(Intent.ACTION_PICK, android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI).setType("image/*").putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"}) : new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+            Intent x = i == 0 ? galeria() : new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
             try { Nucleo.eligiendo = true; startActivityForResult(x.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 7); } catch (RuntimeException e) { Nucleo.eligiendo = false; cara.di("No pude abrir tus archivos", 4000); }
         }).show();
     }
