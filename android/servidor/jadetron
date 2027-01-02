@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Controla Jadetron en el celular, sin cable ni depuración. Funciona mientras la app está abierta.
+  jadetron                  cómo está
+  jadetron di TEXTO         lo dice en voz alta
+  jadetron calla
+  jadetron color 0|1|2|3|4  amarillo | verde y rojo | azteca | plateado | ahorro de pila
+  jadetron sensores         RAM, almacenamiento, batería, calor, red, luz, brújula, posición, movimiento, presión
+  jadetron gps              dónde está: coordenadas, dirección, velocidad
+  jadetron linterna si|no   · volumen 60|sube|baja · vibra · copia TEXTO
+  jadetron abre APP         · apps (lista) · web DIRECCIÓN
+  jadetron pon CANCIÓN      la pone en YouTube Music · musica pausa|sigue|siguiente|anterior
+  jadetron navega DESTINO   ruta en Google Maps · busca LUGARES (los enseña en el mapa)
+  jadetron alarma 07:30 TEXTO · temporizador MINUTOS TEXTO
+  jadetron llama NÚMERO     lo deja en el teléfono · mensaje TEXTO (la persona elige a quién y lo manda)
+  jadetron mensajes         lee los mensajes sin leer de las notificaciones (WhatsApp y otras)
+  jadetron responde N TEXTO contesta el mensaje N de esa lista; SE MANDA al momento
+  jadetron pantalla         qué hay en la pantalla, numerado (la persona toca Permitir) · captura (imagen)
+  jadetron toca N|TEXTO     · escribe TEXTO · desliza abajo|arriba · atras · inicio · suelta (termina)
+  jadetron foto atras|frente  toma una foto, la enseña en la pantalla y dice dónde quedó
+  jadetron muestra RUTA     proyecta una imagen a pantalla completa
+  jadetron voces            lista de voces instaladas
+  jadetron voz N            usa la voz N de la lista
+  jadetron tono 0.9         0.7 muy grave ... 1.3 agudo
+  jadetron registro         últimos eventos técnicos de la app
+  jadetron actualiza        instala /opt/jadetron/Jadetron.apk (el celular pide confirmar)"""
+import json, os, socket, sys
+a = sys.argv[1:] or ['estado']
+if a[0] in ('-h', '--help', 'ayuda') or a[0] not in ('estado', 'di', 'calla', 'color', 'muestra', 'sensores', 'gps', 'foto', 'mensajes', 'responde', 'pantalla', 'captura', 'toca', 'escribe', 'desliza', 'atras', 'inicio', 'suelta', 'linterna', 'volumen', 'vibra', 'abre', 'apps', 'web', 'pon', 'busca', 'navega', 'alarma', 'temporizador', 'musica', 'llama', 'mensaje', 'copia', 'voces', 'voz', 'tono', 'registro', 'actualiza'): sys.exit(__doc__)
+if a[0] == 'muestra': a = ['muestra', os.path.abspath(' '.join(a[1:]))]
+s = socket.socket(socket.AF_UNIX); s.settimeout(200)
+try: s.connect('/run/jadetron/mando.sock')
+except OSError as e: sys.exit('El cerebro no está activo: %s' % e)
+s.sendall((json.dumps({'orden': a[0], 'valor': ' '.join(a[1:])}) + '\n').encode()); r = json.loads(s.makefile('r', encoding='utf-8').readline() or '{"error": "sin respuesta"}')
+if 'error' in r: sys.exit(r['error'])
+r.pop('id', None)
+for k, v in r.items(): print('\n'.join(map(str, v)) if isinstance(v, list) else '%s: %s' % (k, v))

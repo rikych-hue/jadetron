@@ -22,6 +22,12 @@
 - 🌙 **Descansa cuando te vas.** Si la cámara deja de verte, se desvanece y tu tarjeta de video se enfría. Al volver, se arma frente a ti.
 - 🔧 **Se modifica solo.** Escríbele `modifícate: haz tu gema más brillante` y cambia su propio programa.
 
+## 📱 Nuevo: también en tu celular Android
+
+Háblale desde donde estés, con datos móviles. Él trabaja en tu propio servidor con tu Claude Code y te contesta en voz alta. Trae traje plateado, orbe de energía que gasta muy poco y hologramas. **Cómo funciona y cómo adaptarlo a tus cosas: [android/](android/README.md).**
+
+![Jadetron plateado en el celular](android/docs/plateado.jpg)
+
 ## ¿Por qué es divertido?
 
 Porque dejas de ver texto y empiezas a platicar con alguien. Lleva la Piedra del Sol en el pecho, y la energía recorre sus grecas al ritmo de la voz y de la música.

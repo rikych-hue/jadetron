@@ -12,6 +12,10 @@ La cabeza parte de la cabeza neutra de ese modelo. **Cambios:** se esculpieron l
 
 > S. Ploumpis, J. Bednarik, G. Zoss, R. Guseinov, L. Prasso y colaboradores, *GNM Head: A Generative aNthropometric Model of the human head*, 2026. [Artículo](https://arxiv.org/abs/2607.23687)
 
+En la versión de Android, `android/assets/jadetron.bin` también deriva de GNM Head: es la misma cabeza, reducida para el celular.
+
+**[JSch](https://github.com/mwiede/jsch)**, de JCraft, Matthias Wiedemann y colaboradores. Conexión SSH de la versión de Android. Licencia BSD; texto completo en [android/licencias/JSCH-LICENSE.txt](android/licencias/JSCH-LICENSE.txt).
+
 ## No incluido: `INSTALAR.bat` lo descarga de su sitio
 
 | Pieza | Para qué se usa | Autores | Licencia |

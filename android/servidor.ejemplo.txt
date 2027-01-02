@@ -1,0 +1,3 @@
+10.0.0.1:22
+mi-servidor.ejemplo.com:22
+ecdsa-sha2-nistp256 PEGA_AQUI_LA_LLAVE_PUBLICA_DE_TU_SERVIDOR
